@@ -1,5 +1,4 @@
 export type SidebarVariant = 'full' | 'rail' | 'header'
-export type LoginStyle = 'animated' | 'simple'
 export type BorderRadiusPreset = 'apple' | 'rounded' | 'sharp'
 
 export interface PortalTheme {
@@ -20,7 +19,6 @@ export interface PortalTheme {
   projectName:         string
   projectSubtitle:     string
   sidebar:             SidebarVariant
-  loginStyle:          LoginStyle
   fontFamily:          string
   borderRadius:        BorderRadiusPreset
 }

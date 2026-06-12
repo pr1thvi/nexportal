@@ -8,7 +8,6 @@ export interface ScaffoldOptions {
 
   // Auth
   authMode: 'jwt' | 'multi-role' | 'laravel'
-  loginStyle: 'animated' | 'simple'
   apiUrl?: string
   jwtCookieName?: string
   jwtSecret?: string
@@ -26,6 +25,17 @@ export interface ScaffoldOptions {
   accentColor: string
   successColor: string
   brandLogoPath: string
+
+  // Auth-page assets & content (absolute or cwd-relative source paths; undefined → bundled NRAI default)
+  heroVideoPath?: string
+  heroPosterPath?: string
+  bannerPath?: string
+  bannerHref?: string
+  titleBadgePath?: string
+  logoPath?: string
+  registerLabel?: string
+  /** Empty string hides the visitors pill. */
+  visitorsText?: string
 
   // Options
   includeI18n: boolean

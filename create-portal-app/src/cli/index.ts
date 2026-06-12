@@ -3,8 +3,9 @@ import { join, dirname } from 'path'
 import * as p from '@clack/prompts'
 import type { ScaffoldOptions } from '../templates/types'
 import { sidebarFromPreset } from '../templates/types'
+import { copyAuthAssets } from './assets'
 import {
-  genPackageJson, genTailwindConfig, genThemeConfig, genEnvLocal,
+  genPackageJson, genThemeConfig, genEnvLocal,
   genNextConfig, genGlobalsCSS, genRootLayout, genProviders,
   genLoginPage, genForgotPasswordPage, genResetPasswordPage, genRegisterPage,
   genLoginRoute, genUserRoute, genMiddleware, genSessionRoute,
@@ -70,7 +71,6 @@ function parseArgs(argv: string[]) {
 const DEFAULTS = {
   projectDescription: 'My portal application',
   authMode:           'jwt'        as ScaffoldOptions['authMode'],
-  loginStyle:         'animated'   as ScaffoldOptions['loginStyle'],
   sidebarStyle:       'full'       as ScaffoldOptions['sidebarStyle'],
   preset:             'blank'      as ScaffoldOptions['preset'],
   primaryColor:       '#000080',
@@ -183,15 +183,6 @@ async function runPrompts(projectNameArg?: string): Promise<ScaffoldOptions> {
     dbName = r.dbName as string; dbUser = r.dbUser as string; dbPassword = r.dbPassword as string
   }
 
-  // ── Design ─────────────────────────────────────────────────────────────────
-  const loginStyle = noCancel(await p.select({
-    message: 'Login page style',
-    options: [
-      { value: 'animated', label: 'Animated', hint: 'Floating orbs + particles + tricolor bar' },
-      { value: 'simple',   label: 'Simple',   hint: 'Clean gradient card (minimal)' },
-    ],
-  }))
-
   // Sidebar: only ask for blank preset, others are derived from preset
   let sidebarStyle = sidebarFromPreset(preset as ScaffoldOptions['preset'], DEFAULTS.sidebarStyle)
   if (preset === 'blank') {
@@ -212,6 +203,19 @@ async function runPrompts(projectNameArg?: string): Promise<ScaffoldOptions> {
     accentColor:   () => p.text({ message: 'Accent colour',   placeholder: DEFAULTS.accentColor,   defaultValue: DEFAULTS.accentColor }),
     successColor:  () => p.text({ message: 'Success colour',  placeholder: DEFAULTS.successColor,  defaultValue: DEFAULTS.successColor }),
     brandLogoPath: () => p.text({ message: 'Logo (public/)',  placeholder: DEFAULTS.brandLogoPath, defaultValue: DEFAULTS.brandLogoPath }),
+  }, { onCancel })
+
+  // ── Auth page assets (blank → bundled NRAI defaults) ──────────────────────
+  p.log.info('Auth page assets — press Enter to use the bundled defaults')
+  const assets = await p.group({
+    heroVideoPath:  () => p.text({ message: 'Hero video file (mp4)',       placeholder: 'bundled default' }),
+    heroPosterPath: () => p.text({ message: 'Hero poster image',           placeholder: 'bundled default' }),
+    bannerPath:     () => p.text({ message: 'Hero banner image',           placeholder: 'bundled default' }),
+    bannerHref:     () => p.text({ message: 'Banner link URL',             placeholder: 'https://shootingleagueofindia.com', defaultValue: 'https://shootingleagueofindia.com' }),
+    logoPath:       () => p.text({ message: 'Logo file',                   placeholder: 'bundled default' }),
+    titleBadgePath: () => p.text({ message: 'Login title badge image',     placeholder: 'bundled default' }),
+    registerLabel:  () => p.text({ message: 'Register button label',       placeholder: 'New Shooter ID Registration', defaultValue: 'New Shooter ID Registration' }),
+    visitorsText:   () => p.text({ message: 'Visitors text (blank = NRAI default, "-" hides it)', placeholder: 'Visitors 73,36,554' }),
   }, { onCancel })
 
   // ── Options ────────────────────────────────────────────────────────────────
@@ -240,12 +244,19 @@ async function runPrompts(projectNameArg?: string): Promise<ScaffoldOptions> {
     preset:             preset             as ScaffoldOptions['preset'],
     includeDemo:        includeDemo        as boolean,
     authMode:           authMode           as ScaffoldOptions['authMode'],
-    loginStyle:         loginStyle         as ScaffoldOptions['loginStyle'],
     sidebarStyle,
     primaryColor:       colours.primaryColor  as string,
     accentColor:        colours.accentColor   as string,
     successColor:       colours.successColor  as string,
     brandLogoPath:      colours.brandLogoPath as string,
+    heroVideoPath:  (assets.heroVideoPath  as string) || undefined,
+    heroPosterPath: (assets.heroPosterPath as string) || undefined,
+    bannerPath:     (assets.bannerPath     as string) || undefined,
+    bannerHref:     (assets.bannerHref     as string) || undefined,
+    logoPath:       (assets.logoPath       as string) || undefined,
+    titleBadgePath: (assets.titleBadgePath as string) || undefined,
+    registerLabel:  (assets.registerLabel  as string) || undefined,
+    visitorsText:   (assets.visitorsText as string) === '-' ? '' : ((assets.visitorsText as string) || undefined),
     apiUrl, jwtCookieName, jwtSecret, roles,
     laravelUrl, dbHost, dbPort, dbName, dbUser, dbPassword,
     includeI18n:     includeI18n     as boolean,
@@ -259,8 +270,8 @@ async function runPrompts(projectNameArg?: string): Promise<ScaffoldOptions> {
 function scaffold(opts: ScaffoldOptions): number {
   const outDir = join(process.cwd(), opts.projectName)
 
-  if (existsSync(outDir)) {
-    p.cancel(`Directory "${opts.projectName}" already exists.`)
+  if (existsSync(outDir) && readdirSync(outDir).length > 0) {
+    p.cancel(`Directory "${opts.projectName}" already exists and is not empty.`)
     process.exit(1)
   }
 
@@ -270,13 +281,17 @@ function scaffold(opts: ScaffoldOptions): number {
     catch (err) { handleFsError(err, filePath) }
   }
 
+  // ── Auth-page assets (user-provided or bundled NRAI defaults) ─────────────
+  let assets
+  try { assets = copyAuthAssets(opts, outDir) }
+  catch (err) { handleFsError(err, join(outDir, 'public')) }
+
   // ── Config files ───────────────────────────────────────────────────────────
   w(f('package.json'),           genPackageJson(opts))
-  w(f('tailwind.config.ts'),     genTailwindConfig(opts))
   w(f('src/theme.config.ts'),    genThemeConfig(opts))
   w(f('.env.local'),             genEnvLocal(opts))
   w(f('.env.example'),           genEnvLocal(opts).replace(/=.+/g, '='))
-  w(f('postcss.config.mjs'),     `export default { plugins: { tailwindcss: {}, autoprefixer: {} } }\n`)
+  w(f('postcss.config.mjs'),     `export default { plugins: { '@tailwindcss/postcss': {} } }\n`)
   w(f('next.config.ts'),         genNextConfig(opts))
   w(f('tsconfig.json'), JSON.stringify({
     compilerOptions: {
@@ -299,10 +314,10 @@ function scaffold(opts: ScaffoldOptions): number {
   w(f('src/proxy.ts'),            genMiddleware(opts))
 
   // ── Auth pages ─────────────────────────────────────────────────────────────
-  w(f('src/app/login/page.tsx'),           genLoginPage(opts))
-  w(f('src/app/forgot-password/page.tsx'), genForgotPasswordPage(opts))
-  w(f('src/app/reset-password/page.tsx'),  genResetPasswordPage(opts))
-  w(f('src/app/register/page.tsx'),        genRegisterPage(opts))
+  w(f('src/app/login/page.tsx'),           genLoginPage(opts, assets))
+  w(f('src/app/forgot-password/page.tsx'), genForgotPasswordPage(opts, assets))
+  w(f('src/app/reset-password/page.tsx'),  genResetPasswordPage(opts, assets))
+  w(f('src/app/register/page.tsx'),        genRegisterPage(opts, assets))
 
   // ── Auth API routes ────────────────────────────────────────────────────────
   w(f('src/app/api/auth/login/route.ts'),                       genLoginRoute(opts))
@@ -363,13 +378,6 @@ function scaffold(opts: ScaffoldOptions): number {
     w(f('src/store/index.ts'),      genReduxStore())
     w(f('src/store/auth.slice.ts'), genAuthSlice())
   }
-
-  // ── Brand assets ───────────────────────────────────────────────────────────
-  const initial = opts.projectName.charAt(0).toUpperCase()
-  w(f('public/brand/logo.svg'),
-    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><circle cx="32" cy="32" r="32" fill="${opts.primaryColor}"/><text x="32" y="40" font-size="24" text-anchor="middle" fill="#fff" font-family="system-ui">${initial}</text></svg>`)
-  w(f('public/brand/powered-by-logo.svg'),
-    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 24"><text y="18" font-size="12" font-family="system-ui" fill="#888">powered</text></svg>`)
 
   return countFiles(outDir)
 }
@@ -436,8 +444,15 @@ async function main() {
       '  --demo        Include demo content (default: true with --yes)',
       '  --no-demo     Skip demo content',
       '  --auth=       jwt | multi-role | laravel',
-      '  --login=      animated | simple',
       '  --sidebar=    full | rail | header  (only for blank preset)',
+      '  --hero-video=     Path to hero video (default: bundled)',
+      '  --hero-poster=    Path to hero poster image (default: bundled)',
+      '  --banner=         Path to hero banner image (default: bundled)',
+      '  --banner-href=    Banner link URL',
+      '  --logo=           Path to logo file (default: bundled)',
+      '  --title-badge=    Path to login title badge (default: bundled)',
+      '  --register-label= Register button label',
+      '  --visitors=       Visitors pill text ("-" hides it)',
       '  --primary=#   Primary brand colour',
       '  --accent=#    Accent colour',
       '  --api-url=    Backend API URL',
@@ -466,12 +481,19 @@ async function main() {
       preset,
       includeDemo,
       authMode:           (flags['auth']    as ScaffoldOptions['authMode'])     ?? DEFAULTS.authMode,
-      loginStyle:         (flags['login']   as ScaffoldOptions['loginStyle'])   ?? DEFAULTS.loginStyle,
       sidebarStyle:       sidebarFromPreset(preset, chosenSidebar),
       primaryColor:       (flags['primary'] as string) ?? DEFAULTS.primaryColor,
       accentColor:        (flags['accent']  as string) ?? DEFAULTS.accentColor,
       successColor:       DEFAULTS.successColor,
       brandLogoPath:      DEFAULTS.brandLogoPath,
+      heroVideoPath:  (flags['hero-video']  as string) || undefined,
+      heroPosterPath: (flags['hero-poster'] as string) || undefined,
+      bannerPath:     (flags['banner']      as string) || undefined,
+      bannerHref:     (flags['banner-href'] as string) || 'https://shootingleagueofindia.com',
+      logoPath:       (flags['logo']        as string) || undefined,
+      titleBadgePath: (flags['title-badge'] as string) || undefined,
+      registerLabel:  (flags['register-label'] as string) || undefined,
+      visitorsText:   (flags['visitors'] as string) === '-' ? '' : ((flags['visitors'] as string) || undefined),
       apiUrl:             (flags['api-url'] as string) ?? DEFAULTS.apiUrl,
       jwtCookieName:      DEFAULTS.jwtCookieName,
       jwtSecret:          DEFAULTS.jwtSecret,

@@ -2,7 +2,6 @@
 
 import React, { type ReactNode } from 'react'
 import { cn } from '../../lib/cn'
-import { BrandLogo } from '../layout/BrandLogo'
 
 export interface RoleOption {
   key: string
@@ -23,60 +22,35 @@ export interface RoleSelectSplashProps {
 }
 
 export function RoleSelectSplash({
-  logoSrc,
-  logoAlt,
-  projectName,
+  logoSrc, logoAlt, projectName,
   message = 'You have multiple roles. Choose how to continue.',
-  roles,
-  onSelect,
-  className,
-  style,
+  roles, onSelect, className, style,
 }: RoleSelectSplashProps) {
   return (
-    <div className={cn('min-h-screen bg-gradient-to-br from-surface-secondary to-white flex items-center justify-center p-4', className)} style={style}>
-      <div className="max-w-md w-full">
-        <div className="text-center mb-8">
-          <div className="flex justify-center mb-4">
-            <BrandLogo src={logoSrc} alt={logoAlt ?? projectName} size="lg" />
-          </div>
-          <h1 className="text-title2 font-semibold" style={{ color: 'var(--primary, #000080)' }}>
-            {projectName}
-          </h1>
-          <p className="text-body text-label-secondary mt-1">{message}</p>
+    <div className={cn('flex min-h-dvh items-center justify-center bg-gray-50 p-4', className)} style={style}>
+      <div className="w-full max-w-md">
+        <div className="mb-8 text-center">
+          <span className="mx-auto mb-4 inline-block rounded-lg bg-white p-1 leading-none shadow-[0_2px_10px_rgba(0,0,0,0.12)]">
+            <img src={logoSrc} alt={logoAlt ?? projectName} className="block h-12 w-12" />
+          </span>
+          <h1 className="text-xl font-bold tracking-[-0.02em] text-gray-900">{projectName}</h1>
+          <p className="mt-1 text-[13px] text-gray-500">{message}</p>
         </div>
 
-        <div className="bg-white rounded-2xl shadow-lg p-8 space-y-4">
+        <div className="space-y-3 rounded-2xl border border-gray-200 bg-white p-6 shadow-[0_4px_6px_rgba(0,0,0,0.06),0_24px_48px_rgba(0,0,0,0.12)]">
           {roles.map((role) => (
             <button
               key={role.key}
               onClick={() => onSelect(role.key)}
-              className="w-full flex items-center gap-4 p-4 rounded-xl border-2 text-left transition-all duration-200"
-              style={{
-                borderColor: 'var(--primary-soft, rgba(0,0,128,0.2))',
-              }}
-              onMouseEnter={(e) => {
-                e.currentTarget.style.borderColor = 'var(--primary, #000080)'
-                e.currentTarget.style.background = 'var(--primary-soft, rgba(0,0,128,0.05))'
-              }}
-              onMouseLeave={(e) => {
-                e.currentTarget.style.borderColor = 'var(--primary-soft, rgba(0,0,128,0.2))'
-                e.currentTarget.style.background = ''
-              }}
+              className="flex w-full cursor-pointer items-center gap-4 rounded-[10px] border border-gray-200 bg-gray-50/60 p-4 text-left transition hover:border-primary hover:bg-white hover:shadow-[0_0_0_3px_var(--primary-soft,rgba(0,0,128,0.12))]"
             >
-              <div
-                className="w-12 h-12 rounded-full flex items-center justify-center flex-shrink-0"
-                style={{ background: 'var(--primary-soft, rgba(0,0,128,0.1))' }}
-              >
-                <span style={{ color: 'var(--primary, #000080)' }}>
-                  {role.icon}
-                </span>
-              </div>
-              <div>
-                <p className="font-semibold" style={{ color: 'var(--primary, #000080)' }}>
-                  {role.label}
-                </p>
-                <p className="text-subhead text-label-secondary mt-0.5">{role.description}</p>
-              </div>
+              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-primary-soft text-primary">
+                {role.icon}
+              </span>
+              <span>
+                <span className="block text-[13px] font-semibold text-gray-900">{role.label}</span>
+                <span className="mt-0.5 block text-xs text-gray-500">{role.description}</span>
+              </span>
             </button>
           ))}
         </div>

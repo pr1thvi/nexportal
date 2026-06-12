@@ -33,7 +33,8 @@ export interface HeaderNavProps {
   style?: React.CSSProperties
 }
 
-function isActive(pathname: string, href: string): boolean {
+function isActive(pathname: string, href?: string): boolean {
+  if (!href) return false
   if (href === '/dashboard') return pathname === href
   return pathname === href || pathname.startsWith(href + '/')
 }

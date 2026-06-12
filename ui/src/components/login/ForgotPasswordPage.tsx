@@ -1,436 +1,186 @@
 'use client'
 
-import React, { useState } from 'react'
-import { motion, AnimatePresence } from 'framer-motion'
+import React, { useState, type FormEvent } from 'react'
+import { CheckCircle2 } from 'lucide-react'
+import { motion } from 'framer-motion'
+import { AuthPageShell } from './AuthPageShell'
+import type { HeroPanelProps } from './LoginHeroPanel'
+import type { AuthFooterProps } from './AuthPageFooter'
+import { CaptchaField, validateCaptchaInput } from './CaptchaField'
 import {
-  AlertCircle, ArrowLeft, ArrowRight, CheckCircle, Mail,
-} from 'lucide-react'
-import { Button } from '../ui/Button'
-import { AuthPageShell, type AmbientColor } from './AuthPageShell'
-import type { SocialLink } from '../layout/SocialLinks'
+  FieldGroup, FieldShell, fieldInputClass, AuthSubmitButton, AuthSecondaryAction,
+} from './auth-primitives'
 
-/* ── Shared internals ────────────────────────────────────────────────────── */
-
-function TricolorStripe({ reverse = false }: { reverse?: boolean }) {
-  return (
-    <div
-      className="tricolor-bar tricolor-sweep"
-      style={reverse ? { transform: 'scaleX(-1)', transformOrigin: 'right' } : undefined}
-    />
-  )
+export interface ForgotPasswordSubmitValues {
+  email: string
+  /** State of the optional extra checkbox (undefined when not configured). */
+  extraChecked?: boolean
 }
-
-function SocialIconLink({ link }: { link: SocialLink }) {
-  const [hovered, setHovered] = useState(false)
-  return (
-    <a
-      href={link.href}
-      target="_blank"
-      rel="noopener noreferrer"
-      aria-label={link.label}
-      onMouseEnter={() => setHovered(true)}
-      onMouseLeave={() => setHovered(false)}
-      onFocus={() => setHovered(true)}
-      onBlur={() => setHovered(false)}
-      style={{
-        color:       hovered && link.brand ? link.brand          : undefined,
-        borderColor: hovered && link.brand ? `${link.brand}55`   : undefined,
-        boxShadow:   hovered && link.brand ? `0 6px 18px ${link.brand}33` : undefined,
-      }}
-      className="w-10 h-10 rounded-full bg-white/80 hover:bg-white border border-gray-200 flex items-center justify-center text-gray-500 shadow-sm backdrop-blur-sm transition-all duration-150 hover:-translate-y-0.5 focus:outline-none"
-    >
-      {link.icon}
-    </a>
-  )
-}
-
-/* ── Props ───────────────────────────────────────────────────────────────── */
 
 export interface ForgotPasswordPageProps {
-  /** App / project name displayed in the page header */
-  projectName: string
-  /** Subtitle under the project name; default "Reset your password" */
-  projectSubtitle?: string
-  /** URL of the logo image shown next to the project name */
-  logoSrc?: string
-  /** Alt text for the logo; falls back to projectName */
-  logoAlt?: string
-  /** Logo display size in px; default 56 */
-  logoSize?: number
+  hero?: HeroPanelProps
+  footer?: AuthFooterProps | false
 
-  /**
-   * Called with the validated email when the user submits.
-   * Throw an `Error` (or return a rejected promise) to show an error banner.
-   */
-  onSubmit: (email: string) => Promise<void>
-  /** True while the submit network request is in-flight */
-  isLoading: boolean
-  /** External / server error message — displayed in the error banner */
-  error?: string | null
-
-  /**
-   * When true the success confirmation screen replaces the form.
-   * Set this to true after `onSubmit` resolves successfully.
-   */
-  isSuccess?: boolean
-  /** Primary success message; default "Check your email" */
-  successMessage?: string
-  /** Secondary success message shown below successMessage */
-  successSubMessage?: string
-
-  /**
-   * Click handler for the "Back to Sign In" link.
-   * Use this for SPA client-side navigation (e.g. `router.push('/login')`).
-   * When omitted, `backToLoginHref` is used as a plain anchor href.
-   */
-  onBackToLogin?: () => void
-  /** Href for the "Back to Sign In" anchor; default "/login" */
+  title?: string
+  subtitle?: string
+  onSubmit: (values: ForgotPasswordSubmitValues) => Promise<void>
+  /** Visual captcha gate (client-side deterrent). Default true. */
+  showCaptcha?: boolean
+  /** Optional checkbox below the captcha (the reference shows "Admin"). Hidden by default. */
+  extraCheckbox?: { label: string }
   backToLoginHref?: string
-
-  /**
-   * Social icon links rendered below the card with a label.
-   * Each item: `{ label, href, icon: ReactNode, brand?: '#hex' }`.
-   * The `brand` color is used for hover glow + icon tint.
-   */
-  socialLinks?: SocialLink[]
-  /** Label above social icons; default "Connect with us" */
-  socialLinksLabel?: string
-
-  /**
-   * "Powered by" badge in the bottom-right corner.
-   * Provide `logoSrc` and optionally `text` / `href`.
-   */
-  poweredBy?: { logoSrc: string; text?: string; href?: string }
-
-  /**
-   * Three RGB tuples for the ambient glow blobs [top-right, bottom-left, center].
-   * Default: saffron, green, navy.
-   * Example: `[[255,153,51],[19,136,8],[0,0,128]]`
-   */
-  ambientColors?: [AmbientColor, AmbientColor, AmbientColor]
-
-  /** Override the page background CSS gradient */
-  backgroundGradient?: string
+  onBackToLogin?: () => void
+  submitLabel?: string
+  isLoading?: boolean
+  error?: string | null
 
   className?: string
   style?: React.CSSProperties
 }
 
-/* ── ForgotPasswordPage ──────────────────────────────────────────────────── */
-
-/**
- * Full-page "Forgot Password" screen that matches the LoginPage animated design.
- *
- * Minimal usage:
- * ```tsx
- * <ForgotPasswordPage
- *   projectName="My Portal"
- *   logoSrc="/logo.png"
- *   onSubmit={async (email) => { await api.forgotPassword(email) }}
- *   isLoading={loading}
- *   error={error}
- *   isSuccess={sent}
- *   onBackToLogin={() => router.push('/login')}
- * />
- * ```
- *
- * Full usage with all props:
- * ```tsx
- * <ForgotPasswordPage
- *   projectName="My Portal"
- *   projectSubtitle="Reset your password"
- *   logoSrc="/logo.png"
- *   logoAlt="My Portal Logo"
- *   logoSize={56}
- *   onSubmit={handleForgotPassword}
- *   isLoading={isLoading}
- *   error={error}
- *   isSuccess={isSuccess}
- *   successMessage="Check your email"
- *   successSubMessage="We sent a reset link to your inbox."
- *   onBackToLogin={() => router.push('/login')}
- *   backToLoginHref="/login"
- *   socialLinks={[
- *     { label: 'WhatsApp', href: '#', icon: <WhatsAppIcon />, brand: '#25D366' },
- *   ]}
- *   socialLinksLabel="Connect with us"
- *   poweredBy={{ logoSrc: '/sts-logo.svg', text: 'Powered by', href: 'https://stspl.com' }}
- *   ambientColors={[[255,153,51],[19,136,8],[0,0,128]]}
- *   backgroundGradient="linear-gradient(150deg, #f7f6f3 0%, #f1efe9 55%, #f5f2ed 100%)"
- * />
- * ```
- */
+/* Port of nrai_template ForgotPasswordPanel.jsx on the split shell. */
 export function ForgotPasswordPage({
-  projectName,
-  projectSubtitle = 'Reset your password',
-  logoSrc,
-  logoAlt,
-  logoSize = 56,
-  onSubmit,
-  isLoading,
-  error,
-  isSuccess = false,
-  successMessage = 'Check your email',
-  successSubMessage = "We've sent a password reset link to your email address. Follow the link to create a new password.",
-  onBackToLogin,
-  backToLoginHref = '/login',
-  socialLinks,
-  socialLinksLabel = 'Connect with us',
-  poweredBy,
-  ambientColors,
-  backgroundGradient,
-  className,
-  style,
+  hero, footer,
+  title = 'Forgot Password?',
+  subtitle = 'Enter your e-mail address below to reset your password.',
+  onSubmit, showCaptcha = true, extraCheckbox,
+  backToLoginHref, onBackToLogin,
+  submitLabel = 'Send Password Reset Link',
+  isLoading, error,
+  className, style,
 }: ForgotPasswordPageProps) {
-  const [email, setEmail]                 = useState('')
-  const [validationError, setValidationError] = useState<string | null>(null)
-  const displayError = error ?? validationError
+  const [email, setEmail] = useState('')
+  const [captcha, setCaptcha] = useState('')
+  const [captchaCode, setCaptchaCode] = useState('')
+  const [extraChecked, setExtraChecked] = useState(false)
+  const [submitting, setSubmitting] = useState(false)
+  const [sent, setSent] = useState(false)
+  const [emailError, setEmailError] = useState<string | null>(null)
+  const [captchaError, setCaptchaError] = useState<string | null>(null)
+  const [submitError, setSubmitError] = useState<string | null>(null)
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: FormEvent) => {
     e.preventDefault()
-    setValidationError(null)
-    if (!email.trim()) { setValidationError('Email address is required'); return }
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
-      setValidationError('Enter a valid email address'); return
+    setEmailError(null)
+    setCaptchaError(null)
+    setSubmitError(null)
+
+    const trimmed = email.trim()
+    if (!trimmed) { setEmailError('The email address field is required.'); return }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed)) { setEmailError('Please provide a valid email.'); return }
+
+    if (showCaptcha) {
+      const captchaErr = validateCaptchaInput(captcha, captchaCode)
+      if (captchaErr) { setCaptchaError(captchaErr); return }
     }
-    await onSubmit(email.trim())
+
+    setSubmitting(true)
+    try {
+      await onSubmit({ email: trimmed, extraChecked: extraCheckbox ? extraChecked : undefined })
+      setSent(true)
+    } catch (err) {
+      setSubmitError(err instanceof Error ? err.message : 'Request failed')
+    } finally {
+      setSubmitting(false)
+    }
   }
 
-  const glowRgb = (ambientColors ?? [[255, 153, 51]])[0].join(',')
+  const back = (backToLoginHref || onBackToLogin) && (
+    <AuthSecondaryAction href={backToLoginHref} onClick={onBackToLogin}>Back To Login</AuthSecondaryAction>
+  )
+
+  const shownError = error ?? submitError
+  const loading = isLoading || submitting
 
   return (
-    <AuthPageShell
-      backgroundGradient={backgroundGradient}
-      ambientColors={ambientColors}
-      poweredBy={poweredBy}
-      className={className}
-      style={style}
-    >
-      <div className="relative z-10 w-full max-w-sm flex flex-col items-center">
+    <AuthPageShell hero={hero} footer={footer} className={className} style={style}>
+      <motion.div
+        initial={{ opacity: 0, y: 10 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.55, delay: 0.08, ease: 'easeOut' }}
+        className="max-h-[calc(100%-8px)] w-full max-w-[400px] overflow-hidden rounded-2xl border border-gray-200 bg-white px-[clamp(22px,3vw,36px)] py-[clamp(22px,3.5vh,32px)] shadow-[0_4px_6px_rgba(0,0,0,0.06),0_24px_48px_rgba(0,0,0,0.18)] max-md:max-h-none max-md:rounded-[14px]"
+      >
+        <h1 className="mb-1.5 text-[clamp(22px,2.8vw,28px)] font-bold leading-[1.15] tracking-[-0.03em] text-gray-900">
+          {title}
+        </h1>
 
-        {/* ── Logo + title ── */}
-        <motion.div
-          initial={{ opacity: 0, y: -18 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, ease: [0.25, 0.1, 0.25, 1] }}
-          className="mb-5"
-        >
-          <div className="flex items-center gap-3.5">
-            {logoSrc && (
-              <div className="relative flex-shrink-0">
-                <motion.div
-                  className="absolute inset-0 rounded-full pointer-events-none"
-                  style={{
-                    background: `radial-gradient(circle, rgba(${glowRgb},0.2) 0%, transparent 70%)`,
-                    filter: 'blur(22px)', transform: 'scale(2.0)',
-                  }}
-                  animate={{ opacity: [0.45, 0.8, 0.45] }}
-                  transition={{ duration: 4, repeat: Infinity, ease: 'easeInOut' }}
-                />
-                <img
-                  src={logoSrc}
-                  alt={logoAlt ?? projectName}
-                  className="object-contain rounded-full relative"
-                  style={{ width: logoSize, height: logoSize }}
-                />
+        {sent ? (
+          <>
+            <div className="px-0 pb-1 pt-2 text-center">
+              <div aria-hidden="true" className="mx-auto mb-3 inline-flex h-[52px] w-[52px] items-center justify-center rounded-full bg-green-100 text-green-700">
+                <CheckCircle2 size={28} />
               </div>
-            )}
-            <div className="flex flex-col leading-tight">
-              <motion.h1
-                initial={{ opacity: 0, x: -8 }}
-                animate={{ opacity: 1, x: 0 }}
-                transition={{ duration: 0.5, delay: 0.1 }}
-                className="text-[19px] font-bold tracking-tight whitespace-nowrap"
-                style={{ color: 'var(--primary, #000080)', letterSpacing: '-0.01em' }}
-              >
-                {projectName}
-              </motion.h1>
-              <motion.p
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                transition={{ duration: 0.5, delay: 0.18 }}
-                className="text-[13px] text-gray-400 mt-1"
-              >
-                {projectSubtitle}
-              </motion.p>
+              <p className="mb-[18px] text-center text-xs leading-normal text-gray-500">
+                If an account exists for <strong>{email.trim()}</strong>, we sent a password reset link.
+              </p>
             </div>
-          </div>
-        </motion.div>
+            <AuthSubmitButton type="button" full onClick={onBackToLogin ?? (() => { if (backToLoginHref) window.location.href = backToLoginHref })}>
+              Back To Login
+            </AuthSubmitButton>
+          </>
+        ) : (
+          <>
+            <p className="mb-[clamp(16px,2.5vh,22px)] text-xs leading-normal text-gray-500">{subtitle}</p>
 
-        {/* ── Card ── */}
-        <motion.div
-          initial={{ opacity: 0, y: 28, scale: 0.97 }}
-          animate={{ opacity: 1, y: 0, scale: 1 }}
-          transition={{ duration: 0.65, delay: 0.12, ease: [0.25, 0.1, 0.25, 1] }}
-          style={{ boxShadow: '0 12px 40px rgba(0,0,0,0.08), 0 2px 8px rgba(0,0,0,0.04)' }}
-          className="w-full bg-white rounded-2xl overflow-hidden"
-        >
-          <TricolorStripe />
-
-          <div className="px-7 py-6">
-            <AnimatePresence mode="wait">
-
-              {/* ── Success state ── */}
-              {isSuccess ? (
-                <motion.div key="success"
-                  initial={{ opacity: 0, scale: 0.97 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  exit={{ opacity: 0 }}
-                  transition={{ duration: 0.25 }}
-                  className="text-center py-2"
-                >
-                  <div className="w-14 h-14 rounded-full bg-green-50 flex items-center justify-center mx-auto mb-4">
-                    <CheckCircle className="w-7 h-7 text-green-500" />
-                  </div>
-                  <h2 className="text-base font-semibold text-gray-900 mb-2">{successMessage}</h2>
-                  <p className="text-sm text-gray-500 mb-6 leading-relaxed">{successSubMessage}</p>
-                  {onBackToLogin ? (
-                    <button
-                      type="button"
-                      onClick={onBackToLogin}
-                      className="inline-flex items-center gap-1.5 text-sm font-semibold transition-colors duration-150 focus:outline-none"
-                      style={{ color: 'var(--primary, #000080)' }}
-                    >
-                      <ArrowLeft className="w-3.5 h-3.5" /> Back to Sign In
-                    </button>
-                  ) : (
-                    <a
-                      href={backToLoginHref}
-                      className="inline-flex items-center gap-1.5 text-sm font-semibold transition-colors duration-150"
-                      style={{ color: 'var(--primary, #000080)' }}
-                    >
-                      <ArrowLeft className="w-3.5 h-3.5" /> Back to Sign In
-                    </a>
+            <form onSubmit={handleSubmit} className="flex flex-col gap-3" noValidate>
+              <FieldGroup label="Email address" htmlFor="fp-email" required error={emailError}>
+                <FieldShell
+                  error={!!emailError}
+                  icon={(
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                      <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z" />
+                      <polyline points="22,6 12,13 2,6" />
+                    </svg>
                   )}
-                </motion.div>
-              ) : (
-
-              /* ── Form state ── */
-                <motion.form
-                  key="form"
-                  onSubmit={handleSubmit}
-                  className="space-y-4"
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  exit={{ opacity: 0 }}
-                  transition={{ duration: 0.2 }}
-                  noValidate
                 >
-                  {/* Icon header */}
-                  <div className="flex items-center gap-3 pb-1">
-                    <div
-                      className="w-9 h-9 rounded-full flex items-center justify-center flex-shrink-0"
-                      style={{ background: 'var(--primary-soft, rgba(0,0,128,0.08))', color: 'var(--primary, #000080)' }}
-                    >
-                      <Mail className="w-4 h-4" />
-                    </div>
-                    <div>
-                      <p className="text-sm font-semibold text-gray-900">Enter your email</p>
-                      <p className="text-xs text-gray-400 mt-0.5">We'll send a reset link right away</p>
-                    </div>
-                  </div>
+                  <input
+                    id="fp-email"
+                    type="email"
+                    value={email}
+                    onChange={(e) => { setEmail(e.target.value); setEmailError(null) }}
+                    placeholder="Email address"
+                    autoComplete="email"
+                    autoFocus
+                    className={fieldInputClass}
+                  />
+                </FieldShell>
+              </FieldGroup>
 
-                  {/* Email input */}
-                  <div className="w-full">
-                    <label
-                      htmlFor="fp-email"
-                      className="block text-subhead font-medium text-label-primary mb-2"
-                    >
-                      Email address
-                    </label>
-                    <input
-                      id="fp-email"
-                      type="email"
-                      value={email}
-                      onChange={e => { setEmail(e.target.value); setValidationError(null) }}
-                      placeholder="you@example.com"
-                      autoComplete="email"
-                      autoFocus
-                      className="input-base"
-                    />
-                  </div>
-
-                  {/* Error banner */}
-                  <AnimatePresence>
-                    {displayError && (
-                      <motion.div
-                        initial={{ opacity: 0, y: -6 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        exit={{ opacity: 0, y: -6 }}
-                        transition={{ duration: 0.2 }}
-                        className="flex items-start gap-2.5 bg-red-50 border border-red-200 rounded-xl px-3.5 py-3"
-                      >
-                        <AlertCircle className="w-4 h-4 text-red-500 flex-shrink-0 mt-0.5" />
-                        <p className="text-sm text-red-600">{displayError}</p>
-                      </motion.div>
-                    )}
-                  </AnimatePresence>
-
-                  {/* Submit */}
-                  <div className="pt-1">
-                    <Button
-                      type="submit"
-                      variant="primary"
-                      className="w-full h-11 text-sm font-semibold"
-                      isLoading={isLoading}
-                    >
-                      {!isLoading && (
-                        <span className="flex items-center justify-center gap-2">
-                          Send Reset Link <ArrowRight className="w-4 h-4" />
-                        </span>
-                      )}
-                    </Button>
-                  </div>
-
-                  {/* Back to login */}
-                  <div className="text-center">
-                    {onBackToLogin ? (
-                      <button
-                        type="button"
-                        onClick={onBackToLogin}
-                        className="inline-flex items-center gap-1 text-[13px] font-semibold transition-colors duration-150 focus:outline-none"
-                        style={{ color: 'var(--primary, #000080)' }}
-                      >
-                        <ArrowLeft className="w-3 h-3" /> Back to Sign In
-                      </button>
-                    ) : (
-                      <a
-                        href={backToLoginHref}
-                        className="inline-flex items-center gap-1 text-[13px] font-semibold transition-colors duration-150"
-                        style={{ color: 'var(--primary, #000080)' }}
-                      >
-                        <ArrowLeft className="w-3 h-3" /> Back to Sign In
-                      </a>
-                    )}
-                  </div>
-                </motion.form>
+              {showCaptcha && (
+                <CaptchaField
+                  value={captcha}
+                  onChange={(v) => { setCaptcha(v); setCaptchaError(null) }}
+                  error={captchaError}
+                  onCodeReady={setCaptchaCode}
+                />
               )}
-            </AnimatePresence>
-          </div>
 
-          <TricolorStripe reverse />
-        </motion.div>
+              {extraCheckbox && (
+                <div className="-mt-0.5 flex items-center text-xs">
+                  <label className="flex cursor-pointer select-none items-center gap-1.5 text-gray-500">
+                    <input
+                      type="checkbox"
+                      checked={extraChecked}
+                      onChange={(e) => setExtraChecked(e.target.checked)}
+                      className="h-3.5 w-3.5 cursor-pointer accent-[var(--primary,#000080)]"
+                    />
+                    <span>{extraCheckbox.label}</span>
+                  </label>
+                </div>
+              )}
 
-        {/* ── Social links ── */}
-        {socialLinks && socialLinks.length > 0 && (
-          <motion.div
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0.4 }}
-            className="mt-5 flex flex-col items-center"
-          >
-            <p className="text-[11px] font-medium uppercase tracking-[0.22em] text-gray-400 mb-3">
-              {socialLinksLabel}
-            </p>
-            <div className="flex items-center gap-3">
-              {socialLinks.map(link => (
-                <SocialIconLink key={link.label} link={link} />
-              ))}
-            </div>
-          </motion.div>
+              {shownError && (
+                <p className="m-0 text-xs font-semibold leading-[1.35] text-red-600" role="alert">{shownError}</p>
+              )}
+
+              <div className="mt-1 flex items-stretch gap-2.5">
+                {back}
+                <AuthSubmitButton loading={loading}>{loading ? 'Sending…' : submitLabel}</AuthSubmitButton>
+              </div>
+            </form>
+          </>
         )}
-
-      </div>
+      </motion.div>
     </AuthPageShell>
   )
 }

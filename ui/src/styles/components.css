@@ -1,4 +1,5 @@
 @import "../tailwind/preset.css";
+@import "./admin-layout.css";
 @import "tailwindcss";
 @source "../**/*.{ts,tsx}";
 
@@ -340,4 +341,10 @@
   .no-input-spinner                               { -moz-appearance: textfield; appearance: textfield; }
   .no-input-spinner::-webkit-outer-spin-button,
   .no-input-spinner::-webkit-inner-spin-button    { -webkit-appearance: none; margin: 0; }
+}
+
+/* Auth shell entrance (nrai_template loginPageIn) */
+@keyframes loginPageIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
 }

@@ -41,7 +41,7 @@ export function SkeletonText({ lines = 3, className, style }: { lines?: number; 
   )
 }
 
-export function SkeletonCard({ className, style }: { className?: string; style?: React.CSSProperties }) {
+export function SkeletonCard({ lines = 3, className, style }: { lines?: number; className?: string; style?: React.CSSProperties }) {
   return (
     <div className={cn('rounded-2xl border border-gray-100 bg-white p-5 space-y-4', className)} style={style}>
       <div className="flex items-center gap-3">
@@ -51,7 +51,7 @@ export function SkeletonCard({ className, style }: { className?: string; style?:
           <Skeleton className="h-3 w-1/3" />
         </div>
       </div>
-      <SkeletonText lines={3} />
+      <SkeletonText lines={lines} />
     </div>
   )
 }

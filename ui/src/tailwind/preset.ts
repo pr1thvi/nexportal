@@ -9,6 +9,8 @@ import { join } from 'path'
  * This JS preset is retained for backward compatibility only.
  */
 
+type FontSizeTuple = [string, { lineHeight: string; letterSpacing: string; fontWeight: string }]
+
 const preset = {
   // Scan SDK's own dist bundle so all utility classes used in components are generated
   content: [
@@ -56,11 +58,11 @@ const preset = {
       // ── Typography ─────────────────────────────────────────────────────────
       fontFamily: {
         sans: [
-          'var(--font-sans, Inter)',
+          'var(--font-sans, "Google Sans")',
           '-apple-system',
           'BlinkMacSystemFont',
           'SF Pro Display',
-          'Inter',
+          '"Google Sans"',
           'system-ui',
           'sans-serif',
         ],
@@ -79,7 +81,7 @@ const preset = {
         footnote: ['11px', { lineHeight: '1.38',  letterSpacing: '-0.006em', fontWeight: '400' }],
         caption1: ['10px', { lineHeight: '1.33',  letterSpacing: '0',        fontWeight: '400' }],
         caption2: ['9px',  { lineHeight: '1.27',  letterSpacing: '0.006em',  fontWeight: '400' }],
-      },
+      } satisfies Record<string, FontSizeTuple> as Record<string, FontSizeTuple>,
 
       // ── Border radius — Apple HIG scale ──────────────────────────────────
       borderRadius: {

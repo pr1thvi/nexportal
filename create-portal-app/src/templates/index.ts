@@ -4,7 +4,7 @@ export { sidebarFromPreset } from './types'
 
 // ── Config generators ─────────────────────────────────────────────────────────
 export {
-  genPackageJson, genTailwindConfig, genThemeConfig,
+  genPackageJson, genThemeConfig,
   genEnvLocal, genNextConfig, genGlobalsCSS,
 } from './gen-config'
 

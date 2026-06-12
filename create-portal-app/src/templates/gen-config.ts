@@ -2,7 +2,7 @@ import type { ScaffoldOptions } from './types'
 
 export function genPackageJson(o: ScaffoldOptions): string {
   const deps: Record<string, string> = {
-    '@lucifer91299/ui': o.localUiPath ? `file:${o.localUiPath}` : '^1.1.77',
+    '@lucifer91299/ui': o.localUiPath ? `file:${o.localUiPath}` : '^2.0.0',
     '@dnd-kit/core': '^6.3.1',
     '@dnd-kit/sortable': '^10.0.0',
     '@dnd-kit/utilities': '^3.2.2',
@@ -33,9 +33,8 @@ export function genPackageJson(o: ScaffoldOptions): string {
     '@types/node': '^22.10.7',
     '@types/react': '^19.0.7',
     '@types/react-dom': '^19.0.3',
-    'tailwindcss': '^3.4.17',
-    'postcss': '^8.4.49',
-    'autoprefixer': '^10.4.20',
+    'tailwindcss': '^4.1.0',
+    '@tailwindcss/postcss': '^4.1.0',
   }
 
   return JSON.stringify({
@@ -55,23 +54,6 @@ export function genPackageJson(o: ScaffoldOptions): string {
   }, null, 2)
 }
 
-export function genTailwindConfig(_o: ScaffoldOptions): string {
-  return `import type { Config } from 'tailwindcss'
-import preset from '@lucifer91299/ui/tailwind/preset'
-
-const config: Config = {
-  presets: [preset],
-  content: [
-    './src/**/*.{ts,tsx}',
-    './node_modules/@lucifer91299/ui/dist/index.js',
-  ],
-  plugins: [],
-}
-
-export default config
-`
-}
-
 export function genThemeConfig(o: ScaffoldOptions): string {
   return `import { createTheme } from '@lucifer91299/ui'
 
@@ -79,12 +61,11 @@ export default createTheme({
   primary:          '${o.primaryColor}',
   accent:           '${o.accentColor}',
   success:          '${o.successColor}',
-  logoSrc:          '${o.brandLogoPath || '/brand/logo.svg'}',
-  poweredByLogoSrc: '/brand/powered-by-logo.svg',
+  logoSrc:          '/brand/logo.svg',
+  poweredByLogoSrc: '/brand/powered-by.svg',
   poweredByText:    'Powered by',
   projectName:      '${o.projectName}',
   sidebar:          '${o.sidebarStyle}',
-  loginStyle:       '${o.loginStyle}',
 })
 `
 }
@@ -113,9 +94,25 @@ export function genNextConfig(o: ScaffoldOptions): string {
     ? (() => { try { return new URL(o.apiUrl).hostname } catch { return 'localhost' } })()
     : 'localhost'
 
-  return `import type { NextConfig } from 'next'
+  const origins = Array.from(new Set([
+    'http://localhost:3000',
+    'http://localhost:3001',
+    `http://${apiHost}:3000`,
+    `http://${apiHost}:3001`,
+  ]))
 
+  const turbopackRoot = o.localUiPath
+    ? `
+  // Local @lucifer91299/ui link lives outside the project; widen Turbopack's root so it resolves.
+  turbopack: {
+    root: path.join(__dirname, '..'),
+  },`
+    : ''
+
+  return `import type { NextConfig } from 'next'
+${o.localUiPath ? "import path from 'path'\n" : ''}
 const config: NextConfig = {
+  transpilePackages: ['@lucifer91299/ui'],${turbopackRoot}
   experimental: {
     staleTimes: {
       dynamic: 30,
@@ -125,12 +122,7 @@ const config: NextConfig = {
   images: {
     remotePatterns: [],
   },
-  allowedDevOrigins: [
-    'http://localhost:3000',
-    'http://localhost:3001',
-    'http://${apiHost}:3000',
-    'http://${apiHost}:3001',
-  ],
+  allowedDevOrigins: ${JSON.stringify(origins, null, 4).replace(/\n/g, '\n  ').replace(/"/g, "'")},
 }
 
 export default config
@@ -138,8 +130,10 @@ export default config
 }
 
 export function genGlobalsCSS(): string {
-  return `@tailwind base;
-@tailwind components;
-@tailwind utilities;
+  return `@import "@lucifer91299/ui/tailwind/preset.css";
+@import "tailwindcss";
+
+/* Scan the SDK dist bundle so Tailwind generates the utility classes its components use */
+@source "../../node_modules/@lucifer91299/ui/dist/index.js";
 `
 }

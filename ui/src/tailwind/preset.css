@@ -37,8 +37,8 @@
   --color-separator-opaque: #d2d2d7;
 
   /* ── Font family ──────────────────────────────────────────────────────── */
-  --font-family-sans: var(--font-sans, Inter), -apple-system, BlinkMacSystemFont,
-    'SF Pro Display', Inter, system-ui, sans-serif;
+  --font-family-sans: var(--font-sans, "Google Sans"), -apple-system, BlinkMacSystemFont,
+    'SF Pro Display', "Google Sans", system-ui, sans-serif;
 
   /* ── Apple HIG type scale (compound tokens: size + line-height + tracking + weight) */
   --text-display: 38px;

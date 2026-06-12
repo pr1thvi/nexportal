@@ -18,7 +18,6 @@ const defaultTheme: PortalTheme = {
   projectName:      'Portal',
   projectSubtitle:  '',
   sidebar:          'full',
-  loginStyle:       'animated',
   fontFamily:       "'Inter', system-ui, sans-serif",
   borderRadius:     'apple',
 }
@@ -41,7 +40,6 @@ export const builtInThemes = {
     'success-soft':   'rgba(16, 185, 129, 0.12)',
     'success-hover':  'rgba(16, 185, 129, 0.9)',
     sidebar:          'rail' as const,
-    loginStyle:       'simple' as const,
   },
 
   /** Minimal: slate / blue / green (clean corporate) */
@@ -57,7 +55,6 @@ export const builtInThemes = {
     'success-soft':   'rgba(34, 197, 94, 0.12)',
     'success-hover':  'rgba(34, 197, 94, 0.9)',
     sidebar:          'full' as const,
-    loginStyle:       'simple' as const,
   },
 } satisfies Record<string, PortalTheme>
 
