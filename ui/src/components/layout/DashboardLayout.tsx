@@ -2,12 +2,13 @@
 
 import React, { type ReactNode, useState, useEffect, useRef } from 'react'
 import { createPortal } from 'react-dom'
-import { Menu, Settings, Bell, X, Camera, Sun, Moon, LogOut, ChevronDown } from 'lucide-react'
+import { Menu, Settings, Bell, X, Camera, Sun, Moon, LogOut, ChevronDown, ChevronsLeft, ChevronsRight } from 'lucide-react'
 import { cn } from '../../lib/cn'
 import { Sidebar } from './Sidebar'
 import type { NavGroup, UserInfo, PoweredByConfig } from './types'
 import type { SidebarVariant } from '../../theme/types'
 import type { BreadcrumbItem } from './Breadcrumbs'
+import { useColorMode } from '../../theme/ColorModeProvider'
 
 export interface DashboardLayoutProps {
   navGroups: NavGroup[]
@@ -15,6 +16,7 @@ export interface DashboardLayoutProps {
   projectName: string
   logoSrc: string
   logoAlt?: string
+  projectSubtitle?: string
   user: UserInfo
   pathname: string
   onLogout: () => void
@@ -37,11 +39,19 @@ export interface DashboardLayoutProps {
 /* ─────────────────────────────────────────────────────────────────────────────
  *  Profile Menu Portal
  * ───────────────────────────────────────────────────────────────────────────*/
-function ProfileMenu({ user, onLogout }: { user: UserInfo, onLogout: () => void }) {
+function ProfileMenu({
+  user, onLogout, settingsHref, onNavigate,
+}: {
+  user: UserInfo
+  onLogout: () => void
+  settingsHref: string
+  onNavigate?: (url: string) => void
+}) {
   const [open, setOpen] = useState(false)
   const triggerRef = useRef<HTMLButtonElement>(null)
   const menuRef = useRef<HTMLDivElement>(null)
-  const [pos, setPos] = useState({ top: 0, left: 0, width: 'auto' })
+  const [pos, setPos] = useState({ top: 0, left: 0, width: 'auto' as string })
+  const { mode, toggleMode } = useColorMode()
 
   const firstName = user.name?.split(/[\s.]+/)[0] || 'User'
   const initials = user.name?.split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase() || 'U'
@@ -53,7 +63,7 @@ function ProfileMenu({ user, onLogout }: { user: UserInfo, onLogout: () => void 
       setPos({
         top: rect.bottom + 6,
         left: rect.right - 320, // right aligned
-        width: 'min(320px, calc(100vw - 24px))'
+        width: 'min(320px, calc(100vw - 24px))',
       })
     }
   }, [open])
@@ -72,53 +82,85 @@ function ProfileMenu({ user, onLogout }: { user: UserInfo, onLogout: () => void 
     return () => document.removeEventListener('mousedown', handleDocumentClick)
   }, [open])
 
+  const goAccount = () => {
+    setOpen(false)
+    if (onNavigate) onNavigate(settingsHref)
+    else if (typeof window !== 'undefined') window.location.href = settingsHref
+  }
+
+  const signOut = () => {
+    setOpen(false)
+    onLogout()
+  }
+
   const panel = open ? createPortal(
     <div
       ref={menuRef}
       className="account-panel account-panel-portal"
       role="dialog"
       aria-label="Account menu"
-      style={{
-        top: pos.top,
-        left: 'auto',
-        right: '12px',
-        width: pos.width,
-        position: 'fixed',
-        zIndex: 1000,
-        backgroundColor: 'var(--bg, #fff)',
-        borderRadius: '12px',
-        boxShadow: '0 8px 24px rgba(0,0,0,0.12)',
-        border: '1px solid var(--border)',
-        overflow: 'hidden'
-      }}
+      style={{ top: pos.top, left: pos.left, width: pos.width }}
     >
-      <div className="account-panel-header" style={{ display: 'flex', justifyContent: 'flex-end', padding: '10px' }}>
-        <button type="button" className="account-panel-close" onClick={() => setOpen(false)} aria-label="Close" style={{ border: 'none', background: 'none', cursor: 'pointer' }}>
+      <div className="account-panel-header">
+        <button type="button" className="account-panel-close" onClick={() => setOpen(false)} aria-label="Close">
           <X size={16} strokeWidth={2} />
         </button>
+        <div className="account-panel-meta">
+          <span className="account-panel-email">{user.email || ''}</span>
+          <span className="account-panel-managed">Managed by NRAI</span>
+        </div>
       </div>
 
-      <div className="account-panel-hero" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', padding: '0 0 16px 0' }}>
-        <div className="account-panel-avatar-wrap" style={{ position: 'relative', marginBottom: '12px' }}>
-          <div className="account-panel-avatar" style={{ width: 64, height: 64, borderRadius: '50%', backgroundColor: 'var(--accent)', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 24, fontWeight: 'bold' }}>
+      <div className="account-panel-hero">
+        <div className="account-panel-avatar-wrap">
+          <div className="account-panel-avatar" aria-hidden>
             {initials}
           </div>
-          <button type="button" className="account-panel-avatar-edit" style={{ position: 'absolute', bottom: 0, right: 0, width: 24, height: 24, borderRadius: '50%', border: '2px solid #fff', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}>
+          <button
+            type="button"
+            className="account-panel-avatar-edit"
+            aria-label="Change profile photo"
+            onClick={goAccount}
+          >
             <Camera size={12} strokeWidth={2} />
           </button>
         </div>
-        <h2 className="account-panel-greeting" style={{ margin: '0 0 4px', fontSize: '18px', fontWeight: 600 }}>Hi, {firstName}!</h2>
-        <span style={{ fontSize: '12px', color: 'var(--muted)' }}>{user.role}</span>
-      </div>
-
-      <div className="account-panel-actions" style={{ display: 'grid', gridTemplateColumns: '1fr', gap: '8px', padding: '0 16px 16px' }}>
-        <button type="button" className="account-panel-action-btn account-panel-action-btn--signout" onClick={onLogout} style={{ display: 'flex', alignItems: 'center', gap: '10px', padding: '12px', borderRadius: '8px', border: 'none', background: 'var(--surface-secondary, #f4f4f5)', cursor: 'pointer', width: '100%', justifyContent: 'center' }}>
-          <LogOut size={16} strokeWidth={2} style={{ color: 'var(--muted)' }} />
-          <span className="account-panel-action-label" style={{ fontWeight: 500 }}>Sign out</span>
+        <h2 className="account-panel-greeting">Hi, {firstName}!</h2>
+        <button type="button" className="account-panel-manage" onClick={goAccount}>
+          Manage your NRAI Account
         </button>
       </div>
+
+      <div className="account-panel-actions">
+        <button
+          type="button"
+          className="account-panel-action-btn"
+          onClick={toggleMode}
+          aria-pressed={mode === 'dark'}
+          aria-label={mode === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
+        >
+          <span className="account-panel-action-icon" aria-hidden>
+            {mode === 'dark' ? <Sun size={20} strokeWidth={2} /> : <Moon size={20} strokeWidth={2} />}
+          </span>
+          <span className="account-panel-action-label">
+            {mode === 'dark' ? 'Light theme' : 'Dark theme'}
+          </span>
+        </button>
+        <button type="button" className="account-panel-action-btn account-panel-action-btn--signout" onClick={signOut}>
+          <span className="account-panel-action-icon" aria-hidden>
+            <LogOut size={20} strokeWidth={2} />
+          </span>
+          <span className="account-panel-action-label">Sign out</span>
+        </button>
+      </div>
+
+      <div className="account-panel-footer">
+        <a href="#" onClick={(e) => e.preventDefault()}>Privacy Policy</a>
+        <span aria-hidden>·</span>
+        <a href="#" onClick={(e) => e.preventDefault()}>Terms of Service</a>
+      </div>
     </div>,
-    document.body
+    document.body,
   ) : null
 
   return (
@@ -130,16 +172,13 @@ function ProfileMenu({ user, onLogout }: { user: UserInfo, onLogout: () => void 
         onClick={(e) => { e.stopPropagation(); setOpen(!open) }}
         aria-expanded={open}
         aria-haspopup="dialog"
-        style={{ display: 'flex', alignItems: 'center', gap: '8px', border: 'none', background: 'none', cursor: 'pointer', padding: '4px 8px', borderRadius: '99px' }}
       >
-        <div className="avatar" style={{ width: 32, height: 32, borderRadius: '50%', backgroundColor: 'var(--accent)', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 13, fontWeight: 'bold' }}>
-          {initials}
+        <div className="avatar" aria-hidden>{initials}</div>
+        <div className="user-chip-info">
+          <span className="user-chip-name">{user.name}</span>
+          <span className="user-chip-role">{user.role}</span>
         </div>
-        <div className="user-chip-info" style={{ textAlign: 'left', display: 'none' }}>
-          <span className="user-chip-name" style={{ display: 'block', fontSize: 13, fontWeight: 600, color: 'var(--fg)', lineHeight: 1.2 }}>{user.name}</span>
-          <span className="user-chip-role" style={{ display: 'block', fontSize: 11, color: 'var(--muted)', lineHeight: 1.2 }}>{user.role}</span>
-        </div>
-        <ChevronDown size={14} className="user-chip-chevron" aria-hidden style={{ color: 'var(--muted)' }} />
+        <ChevronDown size={14} className="user-chip-chevron" aria-hidden />
       </button>
       {panel}
     </div>
@@ -224,6 +263,7 @@ export function DashboardLayout({
   projectName,
   logoSrc,
   logoAlt,
+  projectSubtitle,
   user,
   pathname,
   onLogout,
@@ -322,13 +362,13 @@ export function DashboardLayout({
           
           <span className="header-actions-sep" aria-hidden style={{ width: 1, height: 24, backgroundColor: 'var(--border)', margin: '0 4px' }} />
           
-          <ProfileMenu user={user} onLogout={onLogout} />
+          <ProfileMenu user={user} onLogout={onLogout} settingsHref={settingsHref} onNavigate={onNavigate} />
         </div>
       </header>
 
       <aside id="sidebar" className={mobileOpen ? 'open' : ''} style={{
         position: 'fixed', top: 'var(--shell-top, 51px)', left: mobileOpen ? 0 : undefined, bottom: 0,
-        width: 'var(--sidebar-w, 228px)', backgroundColor: 'var(--surface-elevated, #fff)',
+        width: collapsed ? 'var(--sidebar-collapsed, 56px)' : 'var(--sidebar-w, 228px)', backgroundColor: 'var(--surface-elevated, #fff)',
         borderRight: '1px solid var(--border, #eaeaea)', display: 'flex', flexDirection: 'column',
         zIndex: 200, transition: 'width 0.2s, transform 0.2s', overflow: 'hidden',
         transform: mobileOpen ? 'translateX(0)' : undefined // for mobile it should be translated initially, but handled via CSS media queries normally
@@ -338,12 +378,16 @@ export function DashboardLayout({
           pathname={pathname}
           onNavigate={onNavigate}
           closeMobileSidebar={closeMobileSidebar}
-          poweredBy={poweredBy}
+          projectName={projectName}
+          logoSrc={logoSrc}
+          logoAlt={logoAlt}
+          projectSubtitle={projectSubtitle}
+          collapsed={collapsed}
         />
       </aside>
 
       <main id="main" style={{
-        position: 'fixed', top: 'var(--shell-top, 51px)', left: 'var(--sidebar-w, 228px)', right: 0, bottom: 0,
+        position: 'fixed', top: 'var(--shell-top, 51px)', left: collapsed ? 'var(--sidebar-collapsed, 56px)' : 'var(--sidebar-w, 228px)', right: 0, bottom: 0,
         padding: '16px 24px 16px 20px', display: 'flex', flexDirection: 'column', overflow: 'hidden',
         transition: 'left 0.2s ease'
       }}>
@@ -383,13 +427,33 @@ export function DashboardLayout({
 
       <style dangerouslySetInnerHTML={{ __html: `
         @media (max-width: 1024px) {
-          #sidebar { transform: translateX(-100%); }
+          #sidebar { transform: translateX(-100%); width: var(--sidebar-w, 228px) !important; }
           #sidebar.open { transform: translateX(0); }
           #main { left: 0 !important; }
           .header-hamburger { display: block !important; }
           .user-chip-info { display: none !important; }
+          .sidebar-collapse-btn { display: none !important; }
         }
       `}} />
+
+      {/* Floating collapse toggle - Desktop only */}
+      <button
+        onClick={toggleCollapsed}
+        className={`sidebar-collapse-btn ${collapsed ? 'collapsed' : ''}`}
+        aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+        style={{
+          display: 'flex', alignItems: 'center', justifyContent: 'center',
+          position: 'fixed', top: '50%', transform: 'translateY(-50%)', zIndex: 250,
+          width: 24, height: 24, borderRadius: '50%', backgroundColor: 'var(--surface-elevated, #fff)',
+          border: '1px solid var(--border)', boxShadow: '0 4px 12px rgba(0,0,0,0.08)',
+          color: 'var(--muted)', cursor: 'pointer', transition: 'left 0.2s ease',
+          left: collapsed ? 'calc(var(--sidebar-collapsed, 56px) - 12px)' : 'calc(var(--sidebar-w, 228px) - 12px)'
+        }}
+        onMouseEnter={(e) => { e.currentTarget.style.color = 'var(--fg)'; e.currentTarget.style.transform = 'translateY(-50%) scale(1.1)'; }}
+        onMouseLeave={(e) => { e.currentTarget.style.color = 'var(--muted)'; e.currentTarget.style.transform = 'translateY(-50%) scale(1)'; }}
+      >
+        {collapsed ? <ChevronsRight size={14} /> : <ChevronsLeft size={14} />}
+      </button>
     </div>
   )
 }

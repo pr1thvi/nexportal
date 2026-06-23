@@ -3,6 +3,8 @@ export { createTheme } from './theme/createTheme'
 export { ThemeProvider, useTheme } from './theme/ThemeProvider'
 export { builtInThemes, defaultTheme } from './theme/defaults'
 export type { PortalTheme, ThemeOverrides, SidebarVariant, BorderRadiusPreset } from './theme/types'
+export { ColorModeProvider, useColorMode } from './theme/ColorModeProvider'
+export type { ColorMode } from './theme/ColorModeProvider'
 
 // ── Auth types ────────────────────────────────────────────────────────────
 export type {

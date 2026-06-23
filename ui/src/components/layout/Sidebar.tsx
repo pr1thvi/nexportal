@@ -3,7 +3,7 @@
 import React, { useState, useEffect, useRef } from 'react'
 import { ChevronDown } from 'lucide-react'
 import { createPortal } from 'react-dom'
-import type { NavGroup, NavItem, PoweredByConfig } from './types'
+import type { NavGroup, NavItem } from './types'
 
 function getChildren(item: NavItem): NavItem[] | undefined {
   return item.children || item.subItems
@@ -345,7 +345,11 @@ export interface SidebarProps {
   pathname: string
   onNavigate?: (url: string) => void
   closeMobileSidebar?: () => void
-  poweredBy?: PoweredByConfig
+  projectName?: string
+  logoSrc?: string
+  logoAlt?: string
+  projectSubtitle?: string
+  collapsed?: boolean
 }
 
 export function Sidebar({
@@ -353,7 +357,11 @@ export function Sidebar({
   pathname,
   onNavigate,
   closeMobileSidebar,
-  poweredBy,
+  projectName,
+  logoSrc,
+  logoAlt,
+  projectSubtitle,
+  collapsed,
 }: SidebarProps) {
   return (
     <div className="sidebar-scroll" style={{ flex: 1, minHeight: 0, overflowY: 'auto', overflowX: 'hidden' }}>
@@ -369,16 +377,16 @@ export function Sidebar({
           />
         ))}
 
-        {poweredBy && (
-          <div className="sidebar-menu-brand" style={{ marginTop: 'auto', borderTop: '1px solid var(--border)', padding: '12px 16px' }}>
-            <div className="sidebar-footer-brand" style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-              {poweredBy.logoSrc && (
-                <img src={poweredBy.logoSrc} alt={poweredBy.text} className="sidebar-footer-brand-logo" style={{ width: 28, height: 28, borderRadius: 6 }} />
-              )}
+        {logoSrc && projectName && (
+          <div className="sidebar-menu-brand">
+            <div className="sidebar-footer-brand" title={collapsed ? (projectSubtitle || projectName) : undefined}>
+              <img src={logoSrc} alt={logoAlt || ''} className="sidebar-footer-brand-logo" width={28} height={28} />
               <div className="sidebar-footer-brand-text">
                 <div className="sidebar-footer-brand-name-row">
-                  <span className="sidebar-footer-brand-name">{poweredBy.text}</span>
+                  <span className="sidebar-footer-brand-name">{projectName}</span>
+                  <span className="sidebar-footer-copyright">© {new Date().getFullYear()}</span>
                 </div>
+                {projectSubtitle && <div className="sidebar-footer-brand-sub">{projectSubtitle}</div>}
               </div>
             </div>
           </div>

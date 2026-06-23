@@ -1,6 +1,6 @@
 import type { NavGroup } from '@lucifer91299/ui'
 import {
-  LayoutDashboard, Users, Settings, LogIn, Palette, Layers, Table2, ToggleLeft,
+  LayoutDashboard, Users, Settings, LogIn, Palette, Layers, Table2, ToggleLeft, User,
 } from 'lucide-react'
 
 export const navGroups: NavGroup[] = [
@@ -26,6 +26,7 @@ export const navGroups: NavGroup[] = [
     groupIcon: <Settings className="w-3.5 h-3.5" />,
     items: [
       { label: 'Settings', href: '/dashboard/settings', icon: <Settings className="w-4 h-4" /> },
+      { label: 'Profile',  href: '/dashboard/profile',  icon: <User className="w-4 h-4" /> },
     ],
   },
 ]

@@ -24,6 +24,7 @@ export interface UserInfo {
   name: string
   role: string
   avatarSrc?: string
+  email?: string
 }
 
 export interface PoweredByConfig {
