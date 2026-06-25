@@ -377,20 +377,18 @@ export function Sidebar({
           />
         ))}
 
-        {logoSrc && projectName && (
-          <div className="sidebar-menu-brand">
-            <div className="sidebar-footer-brand" title={collapsed ? (projectSubtitle || projectName) : undefined}>
-              <img src={logoSrc} alt={logoAlt || ''} className="sidebar-footer-brand-logo" width={28} height={28} />
-              <div className="sidebar-footer-brand-text">
-                <div className="sidebar-footer-brand-name-row">
-                  <span className="sidebar-footer-brand-name">{projectName}</span>
-                  <span className="sidebar-footer-copyright">© {new Date().getFullYear()}</span>
-                </div>
-                {projectSubtitle && <div className="sidebar-footer-brand-sub">{projectSubtitle}</div>}
+        <div className="sidebar-menu-brand">
+          <div className="sidebar-footer-brand" title={collapsed ? 'National Rifle Association of India' : undefined}>
+            <img src="/brand/logo.svg" alt="" className="sidebar-footer-brand-logo" width={28} height={28} />
+            <div className="sidebar-footer-brand-text">
+              <div className="sidebar-footer-brand-name-row">
+                <span className="sidebar-footer-brand-name">NRAI</span>
+                <span className="sidebar-footer-copyright">© {new Date().getFullYear()}</span>
               </div>
+              <div className="sidebar-footer-brand-sub">National Rifle Association of India</div>
             </div>
           </div>
-        )}
+        </div>
       </div>
     </div>
   )

@@ -1,6 +1,6 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import "@lucifer91299/ui/tailwind/preset.css";
+@import "tailwindcss";
+@source "../../node_modules/@lucifer91299/ui/dist/index.js";
 
 /* ── Page toolbar ── */
 .page-toolbar {
