@@ -295,7 +295,7 @@ export function DateTimePicker({
       {(label || labelRight) && (
         <div className="flex items-center justify-between min-h-[24px]">
           {label && (
-            <label htmlFor={inputId} className={cn('text-subhead font-medium', error ? 'text-red-500' : 'text-label-primary')}>
+            <label htmlFor={inputId} className={cn('text-[11px] font-semibold', error ? 'text-red-500' : 'text-label-secondary')}>
               {label}
               {required && <span className="text-red-500 ml-0.5">*</span>}
             </label>
@@ -328,7 +328,7 @@ export function DateTimePicker({
         </button>
 
         {open && (
-          <div className="absolute top-full left-0 mt-1.5 z-[9999] bg-white rounded-2xl border border-separator shadow-lg overflow-hidden w-[min(calc(100vw-1rem),560px)] sm:w-auto">
+          <div className="absolute top-full left-0 mt-1.5 z-[9999] bg-surface-primary rounded-[8px] border border-separator shadow-lg overflow-hidden w-[min(calc(100vw-1rem),560px)] sm:w-auto">
 
             {/* ── Days surface: left=calendar, right=time on desktop ── */}
             {surface === 'days' && (
@@ -344,13 +344,13 @@ export function DateTimePicker({
                       </button>
                       <div className="flex items-center gap-1.5">
                         <button type="button" onClick={() => setSurface('months')}
-                          className="text-callout font-bold px-1.5 py-0.5 rounded-lg hover:bg-surface-secondary transition-colors"
+                          className="text-[13px] font-bold px-1.5 py-0.5 rounded-sm hover:bg-surface-secondary transition-colors"
                           style={{ color: 'var(--primary, #000080)' }}>
                           {MONTH_SHORT[getMonth(visibleMonth)]}
                         </button>
-                        <span className="text-label-tertiary text-callout">–</span>
+                        <span className="text-label-tertiary text-[13px]">–</span>
                         <button type="button" onClick={() => setSurface('years')}
-                          className="text-callout font-bold px-1.5 py-0.5 rounded-lg hover:bg-surface-secondary transition-colors tabular-nums"
+                          className="text-[13px] font-bold px-1.5 py-0.5 rounded-sm hover:bg-surface-secondary transition-colors tabular-nums"
                           style={{ color: 'var(--primary, #000080)' }}>
                           {getYear(visibleMonth)}
                         </button>
@@ -376,11 +376,11 @@ export function DateTimePicker({
                           <button key={day} type="button" disabled={isDisabled}
                             onClick={() => handleSelectDay(day)}
                             className={cn(
-                              'w-full aspect-square flex items-center justify-center rounded-lg text-callout font-medium transition-colors',
+                              'w-full aspect-square flex items-center justify-center rounded-sm text-[12px] font-medium transition-colors',
                               isSelected && 'text-white',
                               !isSelected && isTodayDay && !isDisabled && 'border font-bold',
                               !isSelected && !isDisabled && 'hover:bg-surface-secondary',
-                              isDisabled && 'text-[#c0c4cc] bg-[#f4f5f7] cursor-not-allowed line-through opacity-60',
+                              isDisabled && 'text-label-tertiary bg-surface-secondary cursor-not-allowed line-through opacity-60',
                               !isSelected && !isDisabled && !isTodayDay && 'text-label-primary',
                             )}
                             style={
@@ -430,7 +430,7 @@ export function DateTimePicker({
                     <div className="flex items-center justify-center gap-1.5 mb-3">
                       <button type="button"
                         onClick={() => timeInputMode === 'clock' && setClockPhase('hours')}
-                        className="w-12 h-10 flex items-center justify-center rounded-xl text-lg font-bold tabular-nums transition-colors"
+                        className="w-12 h-10 flex items-center justify-center rounded-sm text-lg font-bold tabular-nums transition-colors"
                         style={timeInputMode === 'clock' && clockPhase === 'hours'
                           ? { background: 'var(--primary,#000080)', color: '#fff' }
                           : { background: 'var(--surface-secondary,#f5f5f7)', color: 'var(--label-primary,#111)' }}
@@ -440,7 +440,7 @@ export function DateTimePicker({
                       <span className="text-lg font-bold text-label-secondary leading-none">:</span>
                       <button type="button"
                         onClick={() => timeInputMode === 'clock' && setClockPhase('minutes')}
-                        className="w-12 h-10 flex items-center justify-center rounded-xl text-lg font-bold tabular-nums transition-colors"
+                        className="w-12 h-10 flex items-center justify-center rounded-sm text-lg font-bold tabular-nums transition-colors"
                         style={timeInputMode === 'clock' && clockPhase === 'minutes'
                           ? { background: 'var(--primary,#000080)', color: '#fff' }
                           : { background: 'var(--surface-secondary,#f5f5f7)', color: 'var(--label-primary,#111)' }}
@@ -450,7 +450,7 @@ export function DateTimePicker({
                       {showSeconds && (
                         <>
                           <span className="text-lg font-bold text-label-secondary leading-none">:</span>
-                          <div className="w-12 h-10 flex items-center justify-center rounded-xl text-lg font-bold tabular-nums"
+                          <div className="w-12 h-10 flex items-center justify-center rounded-sm text-lg font-bold tabular-nums"
                             style={{ background: 'var(--surface-secondary,#f5f5f7)', color: 'var(--label-primary,#111)' }}>
                             {pad2(draftSeconds)}
                           </div>
@@ -514,7 +514,7 @@ export function DateTimePicker({
                         )}
                         {timeFormat === '12h' && (
                           <button type="button" onClick={toggleAmPm}
-                            className="ml-1.5 self-center px-2.5 py-1.5 rounded-xl text-[12px] font-bold border-2 transition-all hover:opacity-80"
+                            className="ml-1.5 self-center px-2.5 py-1.5 rounded-sm text-[12px] font-bold border-2 transition-all hover:opacity-80"
                             style={{ borderColor: 'var(--primary,#000080)', color: 'var(--primary,#000080)' }}>
                             {ampm}
                           </button>
@@ -556,7 +556,7 @@ export function DateTimePicker({
                     style={{ color: 'var(--primary, #000080)' }}>
                     ← Back
                   </button>
-                  <span className="text-callout font-bold text-label-primary tabular-nums">{getYear(visibleMonth)}</span>
+                  <span className="text-[13px] font-bold text-label-primary tabular-nums">{getYear(visibleMonth)}</span>
                 </div>
                 <div className="grid grid-cols-3 gap-2">
                   {MONTH_SHORT.map((m, i) => {
@@ -566,10 +566,10 @@ export function DateTimePicker({
                       <button key={m} type="button" disabled={dis}
                         onClick={() => handleSelectMonth(i)}
                         className={cn(
-                          'py-2.5 rounded-xl text-callout font-medium transition-colors',
+                          'py-2 rounded-sm text-[12px] font-medium transition-colors',
                           sel && 'text-white',
                           !sel && !dis && 'text-label-primary hover:bg-surface-secondary border border-transparent hover:border-separator',
-                          dis && 'text-[#c0c4cc] bg-[#f4f5f7] cursor-not-allowed line-through opacity-60',
+                          dis && 'text-label-tertiary bg-surface-secondary cursor-not-allowed line-through opacity-60',
                         )}
                         style={sel ? { background: 'var(--primary, #000080)' } : undefined}>
                         {m}
@@ -594,7 +594,7 @@ export function DateTimePicker({
                       className="p-1 rounded-lg hover:bg-surface-secondary text-label-secondary transition-colors">
                       <ChevronLeft className="w-3.5 h-3.5" />
                     </button>
-                    <span className="text-callout font-semibold text-label-primary tabular-nums px-1">
+                    <span className="text-[13px] font-semibold text-label-primary tabular-nums px-1">
                       {yearBase}–{yearBase + 11}
                     </span>
                     <button type="button" onClick={() => setYearBase((b) => b + 12)}
@@ -611,10 +611,10 @@ export function DateTimePicker({
                       <button key={year} type="button" disabled={dis}
                         onClick={() => handleSelectYear(year)}
                         className={cn(
-                          'py-2.5 rounded-xl text-callout font-medium tabular-nums transition-colors',
+                          'py-2 rounded-sm text-[12px] font-medium tabular-nums transition-colors',
                           sel && 'text-white',
                           !sel && !dis && 'text-label-primary hover:bg-surface-secondary border border-transparent hover:border-separator',
-                          dis && 'text-[#c0c4cc] bg-[#f4f5f7] cursor-not-allowed line-through opacity-60',
+                          dis && 'text-label-tertiary bg-surface-secondary cursor-not-allowed line-through opacity-60',
                         )}
                         style={sel ? { background: 'var(--primary, #000080)' } : undefined}>
                         {year}
@@ -628,8 +628,8 @@ export function DateTimePicker({
         )}
       </div>
 
-      {error && <p className="text-footnote text-red-500">{error}</p>}
-      {helperText && !error && <p className="text-footnote text-label-secondary">{helperText}</p>}
+      {error && <p className="text-[11px] text-red-500">{error}</p>}
+      {helperText && !error && <p className="text-[11px] text-label-secondary">{helperText}</p>}
     </div>
   )
 }
@@ -652,7 +652,7 @@ function TimeSpinner({ value, onUp, onDown }: TimeSpinnerProps) {
       >
         <ChevronUp className="w-4 h-4" />
       </button>
-      <div className="w-10 h-9 flex items-center justify-center rounded-xl bg-surface-secondary text-[16px] font-bold tabular-nums text-label-primary select-none">
+      <div className="w-10 h-9 flex items-center justify-center rounded-sm bg-surface-secondary text-[16px] font-bold tabular-nums text-label-primary select-none">
         {pad2(value)}
       </div>
       <button

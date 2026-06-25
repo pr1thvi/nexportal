@@ -148,7 +148,7 @@ export function Select(props: SelectProps) {
       {(label || labelRight) && (
         <div className="flex items-center justify-between min-h-[24px]">
           {label && (
-            <span className={cn('text-subhead font-medium', error ? 'text-red-500' : 'text-label-primary')}>
+            <span className={cn('text-[11px] font-semibold', error ? 'text-red-500' : 'text-label-secondary')}>
               {label}
               {required && <span className="text-red-500 ml-0.5">*</span>}
             </span>
@@ -163,13 +163,13 @@ export function Select(props: SelectProps) {
           disabled={disabled}
           onClick={() => setOpen((v) => !v)}
           className={cn(
-            'flex w-full items-center gap-2 rounded-xl border bg-white px-3 min-h-[2.75rem]',
-            multiple && selectedMulti.length > 0 ? 'py-2' : 'py-2.5',
-            'text-body transition-all focus:outline-none focus:ring-4',
+            'flex w-full items-center gap-2 rounded-sm border bg-surface-primary px-2.5 min-h-[32px]',
+            multiple && selectedMulti.length > 0 ? 'py-1.5' : 'py-[7px]',
+            'text-[12px] tracking-[-0.022em] transition-all focus:outline-none focus:ring-[3px]',
             error
-              ? 'border-red-400 focus:ring-red-50 focus:border-red-400'
-              : 'border-separator-opaque focus:ring-primary/5 focus:border-primary',
-            open && !error && 'border-primary ring-4 ring-primary/5',
+              ? 'border-red-400 focus:ring-red-400/20 focus:border-red-400'
+              : 'border-separator-opaque focus:ring-primary/12 focus:border-primary',
+            open && !error && 'border-primary ring-[3px] ring-primary/12',
             disabled && 'opacity-50 cursor-not-allowed bg-surface-secondary',
             className,
           )}
@@ -233,19 +233,19 @@ export function Select(props: SelectProps) {
         </button>
 
         {open && (
-          <div className="absolute z-50 mt-1.5 w-full rounded-2xl border border-separator-opaque bg-white shadow-xl overflow-hidden">
+          <div className="absolute z-50 mt-1.5 w-full rounded-[8px] border border-separator-opaque bg-surface-primary shadow-lg overflow-hidden">
 
             {/* Search bar */}
             {searchable && (
               <div className="px-2 pt-2 pb-1">
-                <div className="flex items-center gap-2 rounded-xl bg-surface-secondary px-2.5 py-1.5 text-label-tertiary">
+                <div className="flex items-center gap-2 rounded-sm bg-surface-secondary px-2.5 py-1.5 text-label-tertiary">
                   <Search className="w-3.5 h-3.5 shrink-0" />
                   <input
                     ref={searchRef}
                     value={query}
                     onChange={(e) => setQuery(e.target.value)}
                     placeholder={searchPlaceholder}
-                    className="w-full text-body text-label-primary placeholder:text-label-tertiary bg-transparent outline-none"
+                    className="w-full text-[12px] text-label-primary placeholder:text-label-tertiary bg-transparent outline-none"
                   />
                 </div>
               </div>
@@ -279,7 +279,7 @@ export function Select(props: SelectProps) {
             {/* Options list */}
             <ul className="max-h-56 overflow-y-auto px-1.5 py-1.5">
               {filtered.length === 0 && (
-                <li className="px-3 py-2.5 text-body text-label-tertiary text-center">No options found</li>
+                <li className="px-3 py-2.5 text-[12px] text-label-tertiary text-center">No options found</li>
               )}
               {Array.from(grouped.entries()).map(([group, items]) => (
                 <React.Fragment key={group}>
@@ -299,7 +299,7 @@ export function Select(props: SelectProps) {
                           disabled={opt.disabled}
                           onClick={() => handleSelect(opt.value)}
                           className={cn(
-                            'w-full flex items-center gap-2.5 px-2.5 py-2 text-body text-left rounded-xl transition-colors',
+                            'w-full flex items-center gap-2.5 px-2.5 py-1.5 text-[12px] text-left rounded-sm transition-colors',
                             'hover:bg-surface-secondary disabled:opacity-50 disabled:cursor-not-allowed',
                             isSelected && !multiple && 'bg-primary-soft/40',
                           )}
@@ -340,7 +340,7 @@ export function Select(props: SelectProps) {
                 <button
                   type="button"
                   onClick={() => { onAddNew(); setOpen(false) }}
-                  className="w-full flex items-center gap-2 px-2.5 py-2 text-[13px] rounded-xl hover:bg-surface-secondary transition-colors"
+                  className="w-full flex items-center gap-2 px-2.5 py-2 text-[12px] rounded-sm hover:bg-surface-secondary transition-colors"
                   style={{ color: 'var(--primary, #000080)' }}
                 >
                   <Plus className="w-3.5 h-3.5" />
@@ -369,8 +369,8 @@ export function Select(props: SelectProps) {
         )}
       </div>
 
-      {error && <p className="text-footnote text-red-500">{error}</p>}
-      {helperText && !error && <p className="text-footnote text-label-secondary">{helperText}</p>}
+      {error && <p className="text-[11px] text-red-500">{error}</p>}
+      {helperText && !error && <p className="text-[11px] text-label-secondary">{helperText}</p>}
     </div>
   )
 }

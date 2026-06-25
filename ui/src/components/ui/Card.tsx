@@ -20,11 +20,7 @@ export function Card({ variant = 'default', hoverable, children, className, ...r
     <div
       className={cn(
         variant === 'elevated' ? 'card-elevated' : 'card',
-        hoverable && [
-          'cursor-pointer border border-transparent',
-          'transition-all duration-200',
-          'hover:border-[color:var(--primary,#000080)]/20 hover:shadow-lg hover:-translate-y-px',
-        ],
+        hoverable && 'card-hover',
         className,
       )}
       {...rest}
@@ -40,7 +36,7 @@ export const CardHeader = forwardRef<HTMLDivElement, HTMLAttributes<HTMLDivEleme
   ({ className, ...props }, ref) => (
     <div
       ref={ref}
-      className={cn('px-6 py-4 border-b border-separator-opaque', className)}
+      className={cn('px-3.5 py-2.5 border-b border-separator', className)}
       {...props}
     />
   ),
@@ -53,7 +49,7 @@ export const CardTitle = forwardRef<HTMLHeadingElement, HTMLAttributes<HTMLHeadi
   ({ className, ...props }, ref) => (
     <h3
       ref={ref}
-      className={cn('text-title3 font-semibold text-label-primary', className)}
+      className={cn('text-[13px] font-semibold tracking-[-0.01em] text-label-primary', className)}
       {...props}
     />
   ),
@@ -66,7 +62,7 @@ export const CardDescription = forwardRef<HTMLParagraphElement, HTMLAttributes<H
   ({ className, ...props }, ref) => (
     <p
       ref={ref}
-      className={cn('text-callout text-label-tertiary mt-0.5', className)}
+      className={cn('text-[12px] text-label-tertiary mt-0.5', className)}
       {...props}
     />
   ),
@@ -79,7 +75,7 @@ export const CardContent = forwardRef<HTMLDivElement, HTMLAttributes<HTMLDivElem
   ({ className, ...props }, ref) => (
     <div
       ref={ref}
-      className={cn('px-6 py-4', className)}
+      className={cn('px-3.5 py-3', className)}
       {...props}
     />
   ),
@@ -92,7 +88,7 @@ export const CardFooter = forwardRef<HTMLDivElement, HTMLAttributes<HTMLDivEleme
   ({ className, ...props }, ref) => (
     <div
       ref={ref}
-      className={cn('px-6 py-4 border-t border-separator-opaque', className)}
+      className={cn('px-3.5 py-2.5 border-t border-separator', className)}
       {...props}
     />
   ),

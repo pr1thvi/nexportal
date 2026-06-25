@@ -44,7 +44,7 @@ export function NumberInput({
   }
 
   const btnBase = cn(
-    'flex items-center justify-center w-9 h-9 rounded-lg transition-colors flex-shrink-0',
+    'flex items-center justify-center w-8 h-8 rounded-sm transition-colors flex-shrink-0',
     'border border-separator-opaque bg-surface-secondary text-label-secondary',
     'hover:bg-surface-tertiary hover:text-label-primary',
     'disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-surface-secondary',
@@ -54,7 +54,7 @@ export function NumberInput({
     <div className={cn('flex flex-col gap-1.5', className)}
         style={style}>
       {label && (
-        <span className={cn('text-subhead font-medium', error ? 'text-red-500' : 'text-label-primary')}>
+        <span className={cn('text-[11px] font-semibold', error ? 'text-red-500' : 'text-label-secondary')}>
           {label}
         </span>
       )}
@@ -79,9 +79,9 @@ export function NumberInput({
           disabled={disabled}
           onChange={e => { const n = parseFloat(e.target.value); if (!isNaN(n)) set(n) }}
           className={cn(
-            'flex-1 sm:flex-none sm:w-28 h-9 min-w-0 text-center text-sm font-semibold text-label-primary bg-surface-primary',
-            'border rounded-lg outline-none transition-colors tabular-nums',
-            'focus:ring-2 focus:ring-[color:var(--primary,#000080)]/20',
+            'flex-1 sm:flex-none sm:w-24 h-8 min-w-0 text-center text-[12px] font-semibold text-label-primary bg-surface-primary tracking-[-0.022em]',
+            'border rounded-sm outline-none transition-colors tabular-nums',
+            'focus:ring-[3px] focus:ring-[color:var(--primary,#000080)]/15',
             '[appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none',
             error
               ? 'border-red-400 focus:border-red-400'
@@ -102,7 +102,7 @@ export function NumberInput({
       </div>
 
       {(error || helperText) && (
-        <p className={cn('text-footnote', error ? 'text-red-500' : 'text-label-tertiary')}>
+        <p className={cn('text-[11px]', error ? 'text-red-500' : 'text-label-tertiary')}>
           {error || helperText}
         </p>
       )}

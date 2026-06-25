@@ -1,8 +1,8 @@
 'use client'
 
-import React from 'react'
+import React, { useEffect, useRef } from 'react'
 import { createPortal } from 'react-dom'
-import { X, AlertCircle, AlertTriangle, CheckCircle2, Info } from 'lucide-react'
+import { X, AlertTriangle, CheckCircle, Info } from 'lucide-react'
 import { cn } from '../../lib/cn'
 import { LoadingSpinner } from './LoadingSpinner'
 
@@ -29,35 +29,16 @@ export interface ConfirmModalProps {
 }
 
 const VARIANT_CONFIG: Record<ConfirmModalVariant, {
-  bgIcon: string
-  textIcon: string
-  confirmBg: string
   Icon: React.ElementType
+  color: string
+  /** confirm button: btn class + optional inline background */
+  confirmClass: string
+  confirmBg?: string
 }> = {
-  danger: {
-    bgIcon: 'bg-red-50',
-    textIcon: 'text-red-500',
-    confirmBg: 'bg-red-600 hover:bg-red-700 focus-visible:ring-red-500',
-    Icon: AlertCircle,
-  },
-  warning: {
-    bgIcon: 'bg-amber-50',
-    textIcon: 'text-amber-500',
-    confirmBg: 'bg-amber-600 hover:bg-amber-700 focus-visible:ring-amber-500',
-    Icon: AlertTriangle,
-  },
-  info: {
-    bgIcon: 'bg-blue-50',
-    textIcon: 'text-blue-500',
-    confirmBg: 'bg-[color:var(--primary,#000080)] hover:bg-[color:var(--primary,#000080)]/90 focus-visible:ring-[color:var(--primary,#000080)]',
-    Icon: Info,
-  },
-  success: {
-    bgIcon: 'bg-green-50',
-    textIcon: 'text-green-600',
-    confirmBg: 'bg-green-600 hover:bg-green-700 focus-visible:ring-green-500',
-    Icon: CheckCircle2,
-  },
+  danger:  { Icon: AlertTriangle, color: 'var(--danger, #ef4444)',  confirmClass: 'btn-danger btn-sm' },
+  warning: { Icon: AlertTriangle, color: 'var(--warning, #f59e0b)', confirmClass: 'btn btn-sm text-white', confirmBg: 'var(--warning, #f59e0b)' },
+  info:    { Icon: Info,          color: 'var(--primary, #000080)', confirmClass: 'btn-primary btn-sm' },
+  success: { Icon: CheckCircle,   color: 'var(--success, #138808)', confirmClass: 'btn btn-sm text-white', confirmBg: 'var(--success, #138808)' },
 }
 
 export function ConfirmModal({
@@ -72,127 +53,104 @@ export function ConfirmModal({
   variant = 'warning',
   isLoading = false,
 }: ConfirmModalProps) {
+  const confirmBtnRef = useRef<HTMLButtonElement>(null)
+
+  useEffect(() => {
+    if (!isOpen) return
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose() }
+    document.addEventListener('keydown', onKey)
+    document.body.style.overflow = 'hidden'
+    // Focus confirm unless it's a destructive action
+    const id = variant !== 'danger' ? setTimeout(() => confirmBtnRef.current?.focus(), 50) : undefined
+    return () => {
+      document.removeEventListener('keydown', onKey)
+      document.body.style.overflow = ''
+      if (id) clearTimeout(id)
+    }
+  }, [isOpen, onClose, variant])
+
   if (!isOpen || typeof document === 'undefined') return null
 
   const lines = Array.isArray(message) ? message : String(message ?? '').split('\n')
-  const { bgIcon, textIcon, confirmBg, Icon } = VARIANT_CONFIG[variant]
+  const { Icon, color, confirmClass, confirmBg } = VARIANT_CONFIG[variant]
 
   return createPortal(
-    <div className="fixed inset-0 z-[200] flex items-center justify-center p-4">
-      {/* Backdrop */}
+    <div className="modal-overlay" role="presentation" onMouseDown={() => !isLoading && onClose()} style={{ zIndex: 9999 }}>
       <div
-        className="absolute inset-0 bg-black/40 backdrop-blur-[2px]"
-        onClick={onClose}
-      />
-
-      {/* Panel */}
-      <div
-        className={cn(
-          'relative z-10 w-full bg-white rounded-2xl border border-separator-opaque shadow-2xl overflow-hidden',
-          tableData ? 'max-w-md' : 'max-w-sm',
-        )}
-        style={{ boxShadow: '0 24px 64px -12px rgba(0,0,0,0.2)' }}
+        className="modal-sheet"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="confirm-modal-title"
+        onMouseDown={(e) => e.stopPropagation()}
+        style={{ maxWidth: tableData ? '480px' : '400px' }}
       >
-        {/* Close */}
-        <button
-          type="button"
-          onClick={onClose}
-          className="absolute top-4 right-4 p-1 rounded-full text-label-tertiary hover:bg-gray-100 transition-colors focus:outline-none"
-          aria-label="Close"
-        >
-          <X className="w-4 h-4" />
-        </button>
+        <header className="modal-head">
+          <div className="flex items-center gap-2 min-w-0">
+            <Icon className="w-[18px] h-[18px] shrink-0" style={{ color }} />
+            <h2 id="confirm-modal-title" className="modal-title truncate">{title}</h2>
+          </div>
+          <button type="button" className="modal-close" onClick={onClose} aria-label="Close" disabled={isLoading}>
+            <X className="w-[18px] h-[18px]" />
+          </button>
+        </header>
 
-        <div className="p-6">
-          <div className="flex flex-col items-center text-center">
-            {/* Icon */}
-            <div className={cn('mb-4 inline-flex h-12 w-12 items-center justify-center rounded-full', bgIcon, textIcon)}>
-              <Icon className="w-6 h-6" />
-            </div>
+        <div className="modal-body">
+          {lines.map((line, idx) => {
+            const isBullet = line.trim().startsWith('•')
+            return (
+              <p
+                key={idx}
+                className={cn('modal-message', isBullet && 'pl-4 -indent-4 !text-label-tertiary font-medium')}
+              >
+                {line}
+              </p>
+            )
+          })}
 
-            {/* Title */}
-            <h3 className="text-[17px] font-bold text-label-primary tracking-tight">{title}</h3>
-
-            {/* Message lines */}
-            <div className="mt-3 w-full text-left text-[14px] leading-relaxed text-label-secondary">
-              {lines.map((line, idx) => {
-                const isBullet = line.trim().startsWith('•')
-                return (
-                  <p
-                    key={idx}
-                    className={cn(idx > 0 && 'mt-2', isBullet && 'pl-4 -indent-4 text-label-tertiary font-medium')}
-                  >
-                    {line}
-                  </p>
-                )
-              })}
-            </div>
-
-            {/* Optional table */}
-            {tableData && (
-              <div className="mt-5 w-full overflow-hidden rounded-xl border border-separator-opaque">
-                <table className="w-full border-collapse text-left">
-                  <thead>
-                    <tr className="border-b border-separator-opaque bg-gray-50/80">
-                      {tableData.headers.map((h, i) => (
-                        <th
-                          key={i}
-                          className={cn(
-                            'px-3 py-2 text-[10px] font-bold uppercase tracking-widest text-label-tertiary',
-                            i > 0 && 'text-right',
-                          )}
-                        >
-                          {h}
-                        </th>
+          {tableData && (
+            <div className="mt-4 overflow-hidden rounded-[6px] border border-separator-opaque">
+              <table className="data-table">
+                <thead>
+                  <tr>
+                    {tableData.headers.map((h, i) => (
+                      <th key={i}>
+                        <div className={cn('dt-th', i > 0 && 'justify-end')}>{h}</div>
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {tableData.rows.map((row, i) => (
+                    <tr key={i}>
+                      {row.map((cell, j) => (
+                        <td key={j} className={cn(j > 0 && 'text-right tabular-nums', j === 0 && 'max-w-[180px] truncate')}>
+                          {cell}
+                        </td>
                       ))}
                     </tr>
-                  </thead>
-                  <tbody className="divide-y divide-separator-opaque/30">
-                    {tableData.rows.map((row, i) => (
-                      <tr key={i} className="hover:bg-gray-50/30 transition-colors">
-                        {row.map((cell, j) => (
-                          <td
-                            key={j}
-                            className={cn(
-                              'px-3 py-2.5 text-[12px] font-medium text-label-primary',
-                              j === 0 ? 'max-w-[140px] truncate' : 'text-right tabular-nums',
-                            )}
-                          >
-                            {cell}
-                          </td>
-                        ))}
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            )}
-          </div>
-
-          {/* Buttons */}
-          <div className="mt-8 flex flex-col gap-2 sm:flex-row sm:gap-3">
-            <button
-              type="button"
-              onClick={onClose}
-              disabled={isLoading}
-              className="flex-1 h-11 rounded-xl border border-separator-opaque bg-white text-[14px] font-semibold text-label-primary transition-colors hover:bg-gray-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 disabled:opacity-50"
-            >
-              {cancelText}
-            </button>
-            <button
-              type="button"
-              onClick={onConfirm}
-              disabled={isLoading}
-              className={cn(
-                'flex-1 h-11 rounded-xl text-[14px] font-semibold text-white transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 disabled:opacity-60 flex items-center justify-center gap-2',
-                confirmBg,
-              )}
-            >
-              {isLoading && <LoadingSpinner size="sm" variant="white" />}
-              {isLoading ? 'Processing…' : confirmText}
-            </button>
-          </div>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
         </div>
+
+        <footer className="modal-foot">
+          <button type="button" className="btn-outline btn-sm" onClick={onClose} disabled={isLoading}>
+            {cancelText}
+          </button>
+          <button
+            ref={confirmBtnRef}
+            type="button"
+            onClick={onConfirm}
+            disabled={isLoading}
+            className={cn(confirmClass, 'inline-flex items-center gap-1.5')}
+            style={confirmBg ? { background: confirmBg } : undefined}
+          >
+            {isLoading && <LoadingSpinner size="sm" variant="white" />}
+            {isLoading ? 'Processing…' : confirmText}
+          </button>
+        </footer>
       </div>
     </div>,
     document.body,

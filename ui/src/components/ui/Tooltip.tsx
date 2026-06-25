@@ -60,13 +60,6 @@ export function Tooltip({
     right:  'translate(0%, -50%)',
   }
 
-  const arrowStyle: Record<TooltipPlacement, React.CSSProperties> = {
-    top:    { bottom: -4, left: '50%', transform: 'translateX(-50%) rotate(45deg)' },
-    bottom: { top: -4,   left: '50%', transform: 'translateX(-50%) rotate(45deg)' },
-    left:   { right: -4, top:  '50%', transform: 'translateY(-50%) rotate(45deg)' },
-    right:  { left: -4,  top:  '50%', transform: 'translateY(-50%) rotate(45deg)' },
-  }
-
   return (
     <>
       <span
@@ -84,26 +77,15 @@ export function Tooltip({
         createPortal(
           <div
             role="tooltip"
-            className={cn(
-              'pointer-events-none fixed z-[9999] whitespace-nowrap rounded-lg px-2.5 py-1.5 text-[12px] font-semibold text-white shadow-lg',
-              className,
-            )}
+            className={cn('tooltip-chip', className)}
             style={{
               top: pos.top,
               left: pos.left,
               transform: transformMap[placement],
-              background: 'var(--primary, #000080)',
               ...style,
             }}
           >
             {content}
-            <span
-              className="absolute h-2 w-2"
-              style={{
-                ...arrowStyle[placement],
-                background: 'var(--primary, #000080)',
-              }}
-            />
           </div>,
           document.body,
         )}

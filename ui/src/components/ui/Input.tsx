@@ -47,7 +47,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
         {(label || labelRight) && (
           <div className="flex items-center justify-between min-h-[24px]">
             {label && (
-              <label htmlFor={inputId} className={cn('text-subhead font-medium', error ? 'text-red-500' : 'text-label-primary')}>
+              <label htmlFor={inputId} className={cn('text-[11px] font-semibold', error ? 'text-red-500' : 'text-label-secondary')}>
                 {label}
                 {required && <span className="text-red-500 ml-0.5">*</span>}
               </label>
@@ -77,8 +77,8 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
             </div>
           )}
         </div>
-        {error && <p className="text-footnote text-red-500">{error}</p>}
-        {helperText && !error && <p className="text-footnote text-label-secondary">{helperText}</p>}
+        {error && <p className="text-[11px] text-red-500">{error}</p>}
+        {helperText && !error && <p className="text-[11px] text-label-secondary">{helperText}</p>}
       </div>
     )
   },

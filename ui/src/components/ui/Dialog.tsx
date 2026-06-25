@@ -109,7 +109,7 @@ export const DialogOverlay = React.forwardRef<HTMLDivElement, DialogOverlayProps
       ref={ref}
       aria-hidden="true"
       className={cn(
-        'fixed inset-0 z-[200] bg-black/50 backdrop-blur-[2px]',
+        'fixed inset-0 z-[200] bg-black/40 backdrop-blur-[2px]',
         className,
       )}
       {...props}
@@ -217,11 +217,11 @@ export function DialogContent({
           role="dialog"
           aria-modal="true"
           className={cn(
-            'relative flex flex-col bg-white pointer-events-auto',
+            'relative flex flex-col bg-[var(--surface-card,#fff)] pointer-events-auto',
             'transition-all duration-220 ease-out',
             isFS
               ? 'w-full h-full rounded-none'
-              : cn('w-full rounded-2xl shadow-2xl max-h-[90vh]', contentSizes[size]),
+              : cn('w-full rounded-[8px] border border-separator-opaque max-h-[90vh]', contentSizes[size]),
             visible
               ? 'opacity-100 translate-y-0 scale-100'
               : isFS
@@ -229,7 +229,7 @@ export function DialogContent({
                 : 'opacity-0 translate-y-3 scale-[0.97]',
             className,
           )}
-          style={isFS ? style : { boxShadow: '0 24px 64px rgba(0,0,0,0.18)', ...style }}
+          style={isFS ? style : { boxShadow: 'var(--shadow-lg)', ...style }}
         >
           {/* Built-in × button */}
           {!hideCloseButton && (
@@ -237,8 +237,8 @@ export function DialogContent({
               type="button"
               onClick={() => onOpenChange(false)}
               className={cn(
-                'absolute top-4 right-4 z-10',
-                'flex h-8 w-8 items-center justify-center rounded-lg',
+                'absolute top-3.5 right-3.5 z-10',
+                'flex h-8 w-8 items-center justify-center rounded-[8px]',
                 'text-label-tertiary hover:bg-surface-secondary hover:text-label-primary transition-colors',
               )}
               aria-label="Close dialog"
@@ -265,8 +265,8 @@ export function DialogHeader({ children, className }: DialogHeaderProps) {
   return (
     <div
       className={cn(
-        'flex flex-col gap-0.5 px-6 py-5 pr-14',
-        'border-b border-separator-opaque flex-shrink-0',
+        'flex flex-col gap-0.5 px-[18px] py-4 pr-12',
+        'border-b border-separator flex-shrink-0',
         className,
       )}
     >
@@ -284,7 +284,7 @@ export interface DialogTitleProps {
 
 export function DialogTitle({ children, className }: DialogTitleProps) {
   return (
-    <h2 className={cn('text-subhead font-semibold text-label-primary leading-snug', className)}>
+    <h2 className={cn('text-[16px] font-semibold tracking-[-0.02em] text-label-primary leading-snug', className)}>
       {children}
     </h2>
   )
@@ -299,7 +299,7 @@ export interface DialogDescriptionProps {
 
 export function DialogDescription({ children, className }: DialogDescriptionProps) {
   return (
-    <p className={cn('text-[13px] text-label-tertiary leading-relaxed', className)}>
+    <p className={cn('text-[12px] text-label-tertiary leading-relaxed', className)}>
       {children}
     </p>
   )
@@ -316,7 +316,7 @@ export interface DialogBodyProps {
 
 export function DialogBody({ children, className, noPadding }: DialogBodyProps) {
   return (
-    <div className={cn('flex-1 overflow-y-auto min-h-0', !noPadding && 'px-6 py-5', className)}>
+    <div className={cn('flex-1 overflow-y-auto min-h-0', !noPadding && 'px-[18px] py-4', className)}>
       {children}
     </div>
   )
@@ -335,8 +335,8 @@ export function DialogFooter({ children, className, align = 'right' }: DialogFoo
   return (
     <div
       className={cn(
-        'flex items-center gap-3 px-6 py-4',
-        'border-t border-separator-opaque flex-shrink-0 bg-surface-secondary/40 rounded-b-2xl',
+        'flex items-center gap-2 px-[18px] py-4',
+        'border-t border-separator flex-shrink-0',
         align === 'right'   && 'justify-end',
         align === 'left'    && 'justify-start',
         align === 'between' && 'justify-between',

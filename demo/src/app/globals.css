@@ -307,3 +307,35 @@
   .profile-layout { grid-template-columns: 1fr; }
   .profile-sidebar { position: static; }
 }
+
+/* ── Dark mode (nrai_template parity) ──────────────────────────────────────
+ * Buttons are token-driven, so swapping the brand tokens flips the whole
+ * monochrome navy ladder. In dark, navy lightens and primary text goes dark
+ * (nrai swaps --accent-on the same way). White-bg variants drop their fill. */
+[data-theme="dark"] {
+  --primary: oklch(74% 0.14 264);
+  --primary-hover: oklch(80% 0.16 264);
+  --primary-soft: oklch(74% 0.14 264 / 0.16);
+  --primary-on: oklch(18% 0.03 264);
+
+  /* Card surface + legible dark content. These override the unprefixed tokens
+   * the preset now wraps (e.g. --color-label-primary: var(--label-primary,…)). */
+  --surface-card: oklch(22% 0.02 264);
+  --card-border: oklch(34% 0.02 264);
+  --surface-primary: oklch(22% 0.02 264);
+  --surface-secondary: oklch(16% 0.02 264);
+  --label-primary: oklch(92% 0 0);
+  --label-secondary: oklch(70% 0 0);
+  --label-tertiary: oklch(55% 0 0);
+  --separator: oklch(100% 0 0 / 0.08);
+  --separator-opaque: oklch(34% 0.02 264);
+}
+
+[data-theme="dark"] .btn-outline,
+[data-theme="dark"] .btn-secondary { background-color: transparent; }
+
+[data-theme="dark"] .btn-gray {
+  background-color: oklch(34% 0.01 264);
+  color: oklch(88% 0 0);
+}
+[data-theme="dark"] .btn-gray:hover { background-color: oklch(40% 0.01 264); }

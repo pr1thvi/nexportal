@@ -52,7 +52,7 @@ export function RadioGroup({
     <div className={cn('flex flex-col gap-1.5', className)}
         style={style}>
       {label && (
-        <span className="text-callout font-medium text-label-primary">{label}</span>
+        <span className="text-[11px] font-semibold text-label-secondary">{label}</span>
       )}
       <div
         role="radiogroup"
@@ -86,7 +86,7 @@ export function RadioGroup({
                 style={
                   isChecked
                     ? { borderColor: 'var(--primary, #000080)' }
-                    : { borderColor: '#D1D5DB' }
+                    : { borderColor: 'color-mix(in srgb, var(--primary, #000080) 28%, transparent)' }
                 }
               >
                 {isChecked && (
@@ -97,7 +97,7 @@ export function RadioGroup({
                 )}
               </span>
               <span className="flex flex-col">
-                <span className="text-callout font-medium text-label-primary leading-tight">{opt.label}</span>
+                <span className="text-[13px] font-medium text-label-primary leading-tight">{opt.label}</span>
                 {opt.description && (
                   <span className="text-[11px] text-label-tertiary mt-0.5">{opt.description}</span>
                 )}

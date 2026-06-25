@@ -5,9 +5,11 @@
 
 /* ── Utility base classes (usable with @apply in component definitions) ─── */
 @utility btn {
-  @apply inline-flex items-center justify-center font-medium rounded
-         transition-all duration-200 active:scale-[0.97] focus:outline-none
+  /* nrai_template button feel: compact, tracking-tight, soft transitions, no press-scale */
+  @apply inline-flex items-center justify-center font-medium rounded-sm
+         tracking-[-0.022em] focus:outline-none
          disabled:opacity-50 disabled:pointer-events-none cursor-pointer;
+  transition: background-color 0.12s ease, box-shadow 0.12s ease, border-color 0.12s ease;
 }
 
 @utility badge {
@@ -52,69 +54,300 @@
 /* ── Component classes ─────────────────────────────────────────────────────── */
 @layer components {
 
-  /* Cards */
-  .card          { @apply bg-white rounded-lg shadow; }
-  .card-elevated { @apply bg-white rounded-xl shadow-lg; }
-
-  /* Button variants */
-  .btn-primary {
-    @apply btn px-4 py-2.5;
-    background-color: var(--primary, #000080);
-    color: #fff;
+  /* Cards — nrai_template panel/kpi-card feel: bordered, compact 8px radius, subtle shadow.
+   * Surface + border are token-driven so they adapt to dark mode. */
+  .card {
+    border-radius: 8px;
+    background-color: var(--surface-card, #fff);
+    border: 1px solid var(--card-border, var(--color-separator-opaque, #d2d2d7));
+    box-shadow: var(--shadow-sm);
   }
-  .btn-primary:hover  { background-color: var(--primary-hover, rgba(0,0,128,0.9)); }
+  .card-elevated {
+    border-radius: 8px;
+    background-color: var(--surface-card, #fff);
+    border: 1px solid var(--card-border, var(--color-separator-opaque, #d2d2d7));
+    box-shadow: var(--shadow-md);
+  }
+  /* Hoverable: nrai navy-tinted shadow lift (no translate), soft 0.15s transition */
+  .card-hover {
+    cursor: pointer;
+    transition: box-shadow 0.15s ease, border-color 0.15s ease;
+  }
+  .card-hover:hover {
+    border-color: color-mix(in srgb, var(--primary, #000080) 20%, transparent);
+    box-shadow: 0 4px 16px color-mix(in srgb, var(--primary, #000080) 12%, transparent);
+  }
+
+  /*
+   * Button variants — colors only. Padding/font live in .btn-sm/md/lg.
+   * Monochrome navy ladder ported from nrai_template (no orange brand pop):
+   *   primary  ■ solid navy / on-primary text
+   *   accent   ■ soft navy fill / navy text
+   *   tinted   □ faint navy wash / navy text
+   *   secondary ▭ white / navy border
+   *   outline  ▭ white / navy-tinted border (nrai .btn-outline)
+   *   ghost    · transparent / navy text + soft hover
+   *   plain    · transparent / navy text + underline hover (nrai .btn-link)
+   *   danger   ■ red (semantic, intentionally not navy)
+   *   gray     ■ neutral gray
+   * Soft fills mix --primary with `transparent` (not white) so they adapt to dark mode.
+   */
+  .btn-primary {
+    @apply btn;
+    background-color: var(--primary, #000080);
+    color: var(--primary-on, #fff);
+  }
+  .btn-primary:hover {
+    background-color: var(--primary-hover, rgba(0,0,128,0.9));
+    box-shadow: var(--shadow-sm);
+  }
 
   .btn-accent {
-    @apply btn px-4 py-2.5;
-    background-color: var(--accent, #FF9933);
-    color: #fff;
+    @apply btn;
+    background-color: color-mix(in srgb, var(--primary, #000080) 16%, transparent);
+    color: var(--primary, #000080);
   }
-  .btn-accent:hover   { background-color: var(--accent-hover, rgba(255,153,51,0.9)); }
+  .btn-accent:hover {
+    background-color: color-mix(in srgb, var(--primary, #000080) 24%, transparent);
+    box-shadow: var(--shadow-sm);
+  }
 
   .btn-tinted {
-    @apply btn px-4 py-2.5;
-    background-color: var(--primary-soft, rgba(0,0,128,0.12));
+    @apply btn;
+    background-color: color-mix(in srgb, var(--primary, #000080) 8%, transparent);
     color: var(--primary, #000080);
   }
-  .btn-tinted:hover   { background-color: var(--primary-hover-soft, rgba(0,0,128,0.2)); }
+  .btn-tinted:hover {
+    background-color: color-mix(in srgb, var(--primary, #000080) 14%, transparent);
+    box-shadow: var(--shadow-sm);
+  }
 
-  .btn-danger        { @apply btn bg-red-500 !text-white px-4 py-2.5 hover:bg-red-600; }
-  .btn-outline       { @apply btn border border-separator-opaque bg-white !text-label-primary px-4 py-2.5 hover:bg-gray-50; }
-  .btn-ghost         { @apply btn bg-transparent !text-label-secondary px-4 py-2.5 hover:bg-surface-secondary; }
+  .btn-danger        { @apply btn bg-red-500 !text-white hover:bg-red-600 hover:shadow-sm; }
+
+  .btn-outline {
+    @apply btn bg-white;
+    color: var(--primary, #000080);
+    border: 1px solid color-mix(in srgb, var(--primary, #000080) 35%, transparent);
+  }
+  .btn-outline:hover {
+    background-color: color-mix(in srgb, var(--primary, #000080) 8%, transparent);
+    border-color: var(--primary, #000080);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .btn-ghost {
+    @apply btn bg-transparent;
+    color: var(--primary, #000080);
+  }
+  .btn-ghost:hover { background-color: color-mix(in srgb, var(--primary, #000080) 8%, transparent); }
+
   /* Additional variants (sales frontend parity) */
   .btn-secondary {
-    @apply btn border px-4 py-2.5;
+    @apply btn border bg-white;
     border-color: color-mix(in srgb, var(--primary, #000080) 20%, transparent);
-    background-color: #fff;
     color: var(--primary, #000080);
   }
-  .btn-secondary:hover { background-color: var(--primary-soft, rgba(0,0,128,0.06)); }
-  .btn-gray   { @apply btn bg-gray-100 !text-label-secondary px-4 py-2.5 hover:bg-gray-200; }
-  .btn-plain  { @apply btn bg-transparent !text-label-secondary px-4 py-2.5 hover:underline hover:!text-label-primary; }
+  .btn-secondary:hover {
+    background-color: color-mix(in srgb, var(--primary, #000080) 6%, transparent);
+    box-shadow: var(--shadow-sm);
+  }
 
-  /* Button sizes */
-  .btn-sm            { @apply text-footnote px-3 py-1.5; }
-  .btn-md            { @apply text-callout px-4 py-2.5; }
-  .btn-lg            { @apply text-body px-5 py-3; }
+  .btn-gray   { @apply btn bg-gray-100 !text-label-secondary hover:bg-gray-200; }
 
-  /* Input */
-  /* Apple-style input: filled gray bg, no border, focus ring — matches C&J design */
+  .btn-plain {
+    @apply btn bg-transparent hover:underline;
+    color: var(--primary, #000080);
+  }
+
+  /* Button sizes — nrai_template compact scale (md = nrai default) */
+  .btn-sm            { @apply text-[11px] px-2.5 py-[5px]; }
+  .btn-md            { @apply text-[12px] px-3 py-1.5; }
+  .btn-lg            { @apply text-[13px] px-4 py-2; }
+
+  /* Input — nrai_template field feel: bordered white, compact 7/10 padding,
+   * 6px radius, 12px tracking-tight text, navy focus ring. Surface/border use the
+   * shared card tokens so inputs adapt to dark mode. */
   .input-base {
-    @apply w-full px-4 py-3 rounded-lg border-0
-           text-body text-label-primary placeholder:text-label-tertiary
-           focus:outline-none focus:bg-white
-           transition-all duration-200;
-    background-color: rgba(0, 0, 0, 0.04);
+    @apply w-full rounded-sm
+           text-label-primary placeholder:text-label-tertiary
+           focus:outline-none;
+    padding: 7px 10px;
+    font-size: 12px;
+    letter-spacing: -0.022em;
+    background-color: var(--surface-card, #fff);
+    border: 1px solid var(--card-border, var(--color-separator-opaque, #d2d2d7));
+    transition: border-color 0.12s ease, box-shadow 0.12s ease;
   }
   .input-base:focus {
-    box-shadow: 0 0 0 2px var(--primary-soft, rgba(0,0,128,0.2));
+    border-color: var(--primary, #000080);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary, #000080) 12%, transparent);
   }
   .input-base-error {
-    background-color: rgb(254 242 242) !important;
+    border-color: rgb(239 68 68) !important;
   }
   .input-base-error:focus {
-    box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.35) !important;
+    box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.18) !important;
   }
+
+  /* ── Data table — direct port of nrai_template .data-table (token-mapped, dark-aware) ── */
+  .data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+    letter-spacing: -0.022em;
+  }
+  .data-table thead th {
+    text-align: left;
+    vertical-align: top;
+    padding: 0;
+    font-weight: 600;
+    color: var(--primary, #000080);
+    background: color-mix(in srgb, var(--primary, #000080) 7%, var(--surface-primary, #fff));
+    border-bottom: 1px solid var(--color-separator-opaque);
+    white-space: nowrap;
+  }
+  .data-table thead th:not(:last-child) { border-right: 1px solid var(--color-separator-opaque); }
+  .data-table tbody td {
+    padding: 9px 14px;
+    color: var(--color-label-primary);
+    border-bottom: 1px solid var(--color-separator);
+    vertical-align: middle;
+    background-clip: padding-box;
+  }
+  .data-table.is-compact tbody td { padding: 6px 14px; }
+  .data-table tbody td:not(:last-child) { border-right: 1px solid var(--color-separator-opaque); }
+  .data-table tbody tr:last-child td { border-bottom: none; }
+  .data-table tbody tr:hover td { background-color: color-mix(in srgb, var(--primary, #000080) 8%, transparent); }
+  .data-table tbody tr.is-selected td { background-color: color-mix(in srgb, var(--primary, #000080) 6%, transparent); }
+  .data-table.is-striped tbody tr:nth-child(even):not(.is-selected) td {
+    background-color: color-mix(in srgb, var(--primary, #000080) 3%, transparent);
+  }
+  /* Action column — hidden until row hover/focus (nrai behaviour) */
+  .data-table .dt-actions > * { opacity: 0; pointer-events: none; transition: opacity 0.15s ease; }
+  .data-table tbody tr:hover .dt-actions > *,
+  .data-table tbody tr:focus-within .dt-actions > * { opacity: 1; pointer-events: auto; }
+
+  /* Header cell internals */
+  .dt-th { display: flex; align-items: center; justify-content: space-between; gap: 4px; padding: 8px 14px; }
+  .dt-th-icons { display: flex; align-items: center; gap: 2px; flex-shrink: 0; }
+  .dt-icon-btn {
+    display: inline-flex; align-items: center; justify-content: center;
+    padding: 2px; border: none; border-radius: 4px; cursor: pointer;
+    color: var(--color-label-tertiary); background: transparent;
+    transition: background 0.12s, color 0.12s;
+  }
+  .dt-icon-btn:hover { color: var(--primary, #000080); }
+  .dt-icon-btn[data-active='true'] {
+    background: color-mix(in srgb, var(--primary, #000080) 14%, transparent);
+    color: var(--primary, #000080);
+  }
+  .dt-filter { padding: 6px 10px 8px; border-bottom: 1px solid var(--primary, #000080); }
+
+  /* Toolbar (Total / controls) */
+  .dt-toolbar {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    flex-wrap: wrap; padding: 6px 14px;
+    border-bottom: 1px solid var(--color-separator);
+    background: var(--surface-primary, #fff);
+  }
+  .dt-toolbar-count {
+    font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em;
+    color: var(--color-label-tertiary);
+  }
+
+  /* Footer / pagination */
+  .dt-footer {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    flex-wrap: wrap; padding: 10px 14px;
+    border-top: 1px solid var(--color-separator);
+    background: var(--surface-primary, #fff); font-size: 12px;
+  }
+  .dt-footer-range { color: var(--color-label-tertiary); font-size: 12px; }
+  .dt-page-btn {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-width: 32px; height: 32px; padding: 0 6px;
+    border: none; border-radius: var(--radius-sm); background: transparent;
+    font-size: 12px; font-weight: 500; letter-spacing: -0.022em;
+    color: var(--color-label-secondary); cursor: pointer;
+    transition: background 0.12s, color 0.12s;
+  }
+  .dt-page-btn:hover:not(:disabled),
+  .dt-page-btn.is-active { background: color-mix(in srgb, var(--primary, #000080) 10%, transparent); color: var(--primary, #000080); }
+  .dt-page-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+  .dt-page-ellipsis { padding: 0 4px; color: var(--color-label-tertiary); font-size: 12px; user-select: none; }
+  .dt-empty { text-align: center; color: var(--color-label-tertiary); padding: 28px 14px; font-size: 12px; }
+
+  /* ── Modal — direct port of nrai_template modal-sheet (token-mapped, dark-aware) ── */
+  .modal-overlay {
+    position: fixed; inset: 0; z-index: 800;
+    background: oklch(0% 0 0 / 0.4);
+    display: grid; place-items: center; padding: 16px;
+    animation: nrai-modal-overlay-in 0.18s ease;
+  }
+  .modal-sheet {
+    width: min(520px, 100%);
+    max-height: min(90vh, 720px);
+    display: flex; flex-direction: column;
+    background: var(--surface-card, #fff);
+    border: 1px solid var(--color-separator-opaque);
+    border-radius: 8px;
+    box-shadow: var(--shadow-md);
+    overflow: hidden;
+    letter-spacing: -0.022em;
+    animation: nrai-modal-in 0.18s ease;
+  }
+  .modal-head {
+    display: flex; align-items: flex-start; justify-content: space-between; gap: 12px;
+    padding: 16px 18px; border-bottom: 1px solid var(--color-separator);
+  }
+  .modal-title {
+    margin: 0; font-size: 16px; font-weight: 600; letter-spacing: -0.02em;
+    color: var(--color-label-primary);
+  }
+  .modal-close {
+    border: none; background: transparent; border-radius: 8px;
+    width: 32px; height: 32px; display: grid; place-items: center;
+    cursor: pointer; color: var(--color-label-tertiary); flex-shrink: 0;
+    transition: background 0.12s, color 0.12s;
+  }
+  .modal-close:hover { color: var(--color-label-primary); background: var(--color-separator); }
+  .modal-body { padding: 16px 18px; overflow-y: auto; flex: 1; min-height: 0; }
+  .modal-message { margin: 0; font-size: 13px; color: var(--color-label-secondary); line-height: 1.5; }
+  .modal-message + .modal-message { margin-top: 8px; }
+  .modal-foot {
+    display: flex; justify-content: center; gap: 8px;
+    padding: 16px 18px; border-top: 1px solid var(--color-separator); margin-top: auto;
+  }
+  @keyframes nrai-modal-overlay-in { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes nrai-modal-in {
+    from { opacity: 0; transform: translateY(6px) scale(0.985); }
+    to   { opacity: 1; transform: none; }
+  }
+
+  /* ── Tooltip — direct port of nrai_template .nav-floating-tooltip (dark-aware) ── */
+  .tooltip-chip {
+    position: fixed;
+    z-index: 9999;
+    padding: 6px 10px;
+    background: var(--color-label-primary);
+    color: var(--color-surface-primary);
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 1.2;
+    letter-spacing: -0.022em;
+    border-radius: 6px;
+    white-space: nowrap;
+    pointer-events: none;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.18);
+    animation: nrai-tip-in 0.12s ease;
+  }
+  [data-theme='dark'] .tooltip-chip {
+    background: var(--surface-card, #1c1c1e);
+    color: var(--color-label-primary);
+    border: 1px solid var(--color-separator-opaque);
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+  }
+  @keyframes nrai-tip-in { from { opacity: 0; } to { opacity: 1; } }
 
   /* Badges */
   .badge-active   { @apply badge bg-green-100 text-green-700; }

@@ -23,18 +23,20 @@
   --color-success-hover: var(--success-hover, rgba(19, 136, 8, 0.9));
 
   /* ── Surface hierarchy ────────────────────────────────────────────────── */
-  --color-surface-primary: #ffffff;
-  --color-surface-secondary: #f5f5f7;
-  --color-surface-tertiary: #fbfbfd;
+  /* Wrapped in var() (like the brand tokens) so a theme can swap them — e.g.
+   * [data-theme="dark"]. Fallbacks keep the default light palette unchanged. */
+  --color-surface-primary: var(--surface-primary, #ffffff);
+  --color-surface-secondary: var(--surface-secondary, #f5f5f7);
+  --color-surface-tertiary: var(--surface-tertiary, #fbfbfd);
 
   /* ── Text hierarchy ───────────────────────────────────────────────────── */
-  --color-label-primary: #1d1d1f;
-  --color-label-secondary: #86868b;
-  --color-label-tertiary: #aeaeb2;
+  --color-label-primary: var(--label-primary, #1d1d1f);
+  --color-label-secondary: var(--label-secondary, #86868b);
+  --color-label-tertiary: var(--label-tertiary, #aeaeb2);
 
   /* ── Dividers ─────────────────────────────────────────────────────────── */
-  --color-separator: rgba(0, 0, 0, 0.06);
-  --color-separator-opaque: #d2d2d7;
+  --color-separator: var(--separator, rgba(0, 0, 0, 0.06));
+  --color-separator-opaque: var(--separator-opaque, #d2d2d7);
 
   /* ── Font family ──────────────────────────────────────────────────────── */
   --font-family-sans: var(--font-sans, "Google Sans"), -apple-system, BlinkMacSystemFont,
@@ -97,7 +99,7 @@
   --text-caption2--font-weight: 400;
 
   /* ── Border radius — Apple HIG scale ─────────────────────────────────── */
-  --radius-sm: 8px;
+  --radius-sm: 6px; /* nrai_template button/control radius */
   --radius: 12px;
   --radius-md: 14px;
   --radius-lg: 16px;

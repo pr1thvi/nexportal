@@ -28,7 +28,7 @@ export function Textarea({
       {(label || labelRight) && (
         <div className="flex items-center justify-between">
           {label && (
-            <label htmlFor={inputId} className="text-callout font-medium text-label-primary">
+            <label htmlFor={inputId} className={cn('text-[11px] font-semibold', error ? 'text-red-500' : 'text-label-secondary')}>
               {label}
               {required && <span className="ml-0.5 text-red-500">*</span>}
             </label>
@@ -40,13 +40,9 @@ export function Textarea({
         id={inputId}
         rows={4}
         className={cn(
-          'w-full rounded-xl border px-3.5 py-3 text-callout text-label-primary placeholder:text-label-quaternary',
-          'bg-white transition-all duration-150 resize-y min-h-[80px]',
-          'focus:outline-none focus:ring-2 focus:border-transparent',
-          error
-            ? 'border-red-400 focus:ring-red-400/30'
-            : 'border-separator-opaque focus:ring-[color:var(--primary,#000080)]/20 focus:border-[color:var(--primary,#000080)]',
-          props.disabled && 'cursor-not-allowed bg-surface-secondary opacity-60',
+          'input-base resize-y min-h-[72px] leading-relaxed',
+          error && 'input-base-error',
+          props.disabled && 'cursor-not-allowed opacity-60',
           className,
         )}
         {...props}

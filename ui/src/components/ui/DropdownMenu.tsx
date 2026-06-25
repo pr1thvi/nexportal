@@ -21,9 +21,9 @@ export interface DropdownMenuProps {
 
 const variantStyles: Record<string, string> = {
   default:  'text-label-primary hover:bg-surface-secondary',
-  success:  'text-green-700 hover:bg-green-50',
-  danger:   'text-red-600 hover:bg-red-50',
-  warning:  'text-yellow-700 hover:bg-yellow-50',
+  success:  'text-green-600 hover:bg-green-500/10',
+  danger:   'text-red-600 hover:bg-red-500/10',
+  warning:  'text-yellow-600 hover:bg-yellow-500/10',
 }
 
 const MENU_WIDTH = 168
@@ -98,8 +98,8 @@ export function DropdownMenu({ items, trigger, triggerClassName }: DropdownMenuP
         aria-haspopup="menu"
         aria-expanded={open}
         className={cn(
-          'inline-flex items-center justify-center w-8 h-8 rounded-lg border border-separator text-label-tertiary',
-          'bg-white hover:bg-surface-secondary hover:text-label-primary transition-colors',
+          'inline-flex items-center justify-center w-8 h-8 rounded-sm border border-separator text-label-tertiary',
+          'bg-surface-primary hover:bg-surface-secondary hover:text-label-primary transition-colors',
           triggerClassName,
         )}
       >
@@ -111,7 +111,7 @@ export function DropdownMenu({ items, trigger, triggerClassName }: DropdownMenuP
           ref={menuRef}
           role="menu"
           style={{ position: 'fixed', top: coords.top, left: coords.left, zIndex: 9999, minWidth: MENU_WIDTH, maxHeight: coords.maxHeight }}
-          className="bg-white rounded-xl border border-separator-opaque shadow-lg py-1 overflow-y-auto"
+          className="bg-surface-primary rounded-[8px] border border-separator-opaque shadow-lg py-1 overflow-y-auto"
         >
           {items.map((item, i) => (
             <button
@@ -120,7 +120,7 @@ export function DropdownMenu({ items, trigger, triggerClassName }: DropdownMenuP
               onClick={() => { item.onClick(); setOpen(false) }}
               disabled={item.disabled}
               className={cn(
-                'w-full flex items-center gap-2.5 px-3 py-2 text-callout font-medium transition-colors',
+                'w-full flex items-center gap-2.5 px-3 py-1.5 text-[12px] font-medium transition-colors',
                 'disabled:opacity-50 disabled:pointer-events-none',
                 variantStyles[item.variant ?? 'default'],
               )}

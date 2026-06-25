@@ -1,9 +1,8 @@
 'use client'
 
-import React from 'react'
+import React, { useEffect, useRef } from 'react'
 import { createPortal } from 'react-dom'
-import { X, AlertCircle, AlertTriangle, CheckCircle2, Info } from 'lucide-react'
-import { cn } from '../../lib/cn'
+import { X, AlertCircle, AlertTriangle, CheckCircle, Info } from 'lucide-react'
 
 export type AlertModalVariant = 'error' | 'warning' | 'info' | 'success'
 
@@ -18,31 +17,11 @@ export interface AlertModalProps {
   okText?: string
 }
 
-const VARIANT_CONFIG: Record<AlertModalVariant, { bgIcon: string; textIcon: string; btnBg: string; Icon: React.ElementType }> = {
-  error: {
-    bgIcon: 'bg-red-50',
-    textIcon: 'text-red-500',
-    btnBg: 'bg-red-600 hover:bg-red-700 focus-visible:ring-red-500',
-    Icon: AlertCircle,
-  },
-  warning: {
-    bgIcon: 'bg-amber-50',
-    textIcon: 'text-amber-500',
-    btnBg: 'bg-amber-600 hover:bg-amber-700 focus-visible:ring-amber-500',
-    Icon: AlertTriangle,
-  },
-  info: {
-    bgIcon: 'bg-blue-50',
-    textIcon: 'text-blue-500',
-    btnBg: 'bg-[color:var(--primary,#000080)] hover:bg-[color:var(--primary,#000080)]/90 focus-visible:ring-[color:var(--primary,#000080)]',
-    Icon: Info,
-  },
-  success: {
-    bgIcon: 'bg-green-50',
-    textIcon: 'text-green-600',
-    btnBg: 'bg-green-600 hover:bg-green-700 focus-visible:ring-green-500',
-    Icon: CheckCircle2,
-  },
+const VARIANT_CONFIG: Record<AlertModalVariant, { Icon: React.ElementType; color: string }> = {
+  error:   { Icon: AlertCircle,   color: 'var(--danger, #ef4444)' },
+  warning: { Icon: AlertTriangle, color: 'var(--warning, #f59e0b)' },
+  info:    { Icon: Info,          color: 'var(--primary, #000080)' },
+  success: { Icon: CheckCircle,   color: 'var(--success, #138808)' },
 }
 
 export function AlertModal({
@@ -53,68 +32,59 @@ export function AlertModal({
   variant = 'info',
   okText = 'Okay',
 }: AlertModalProps) {
+  const btnRef = useRef<HTMLButtonElement>(null)
+
+  useEffect(() => {
+    if (!isOpen) return
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' || e.key === 'Enter') onClose()
+    }
+    document.addEventListener('keydown', onKey)
+    document.body.style.overflow = 'hidden'
+    const id = setTimeout(() => btnRef.current?.focus(), 50)
+    return () => {
+      document.removeEventListener('keydown', onKey)
+      document.body.style.overflow = ''
+      clearTimeout(id)
+    }
+  }, [isOpen, onClose])
+
   if (!isOpen || typeof document === 'undefined') return null
 
   const lines = Array.isArray(message) ? message.map(String) : String(message ?? '').split('\n')
-  const { bgIcon, textIcon, btnBg, Icon } = VARIANT_CONFIG[variant]
+  const { Icon, color } = VARIANT_CONFIG[variant]
 
   return createPortal(
-    <div className="fixed inset-0 z-[200] flex items-center justify-center overflow-hidden p-4">
-      {/* Backdrop */}
+    <div className="modal-overlay" role="presentation" onMouseDown={onClose} style={{ zIndex: 9999 }}>
       <div
-        className="absolute inset-0 bg-black/30 backdrop-blur-[2px]"
-        onClick={onClose}
-      />
-
-      {/* Panel */}
-      <div
-        className="relative z-10 w-full max-w-sm overflow-hidden rounded-2xl border border-separator-opaque bg-white"
-        style={{ boxShadow: '0 24px 64px -12px rgba(0,0,0,0.18)' }}
+        className="modal-sheet"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="alert-modal-title"
+        onMouseDown={(e) => e.stopPropagation()}
+        style={{ maxWidth: '400px' }}
       >
-        {/* Close */}
-        <button
-          type="button"
-          onClick={onClose}
-          className="absolute top-4 right-4 p-1 rounded-full text-label-tertiary hover:bg-gray-100 transition-colors focus:outline-none"
-          aria-label="Close"
-        >
-          <X className="w-4 h-4" />
-        </button>
-
-        <div className="p-6">
-          <div className="flex flex-col items-center text-center">
-            {/* Icon */}
-            <div className={cn('mb-4 inline-flex h-12 w-12 items-center justify-center rounded-full', bgIcon, textIcon)}>
-              <Icon className="w-6 h-6" />
-            </div>
-
-            {/* Title */}
-            <h3 className="text-[17px] font-bold text-label-primary tracking-tight">{title}</h3>
-
-            {/* Message */}
-            <div className="mt-3 w-full max-w-[18rem] text-[14px] leading-relaxed text-label-secondary">
-              {lines.map((line, idx) => (
-                <p key={idx} className={cn(idx > 0 && 'mt-2')}>
-                  {line}
-                </p>
-              ))}
-            </div>
+        <header className="modal-head">
+          <div className="flex items-center gap-2 min-w-0">
+            <Icon className="w-[18px] h-[18px] shrink-0" style={{ color }} />
+            <h2 id="alert-modal-title" className="modal-title truncate">{title}</h2>
           </div>
+          <button type="button" className="modal-close" onClick={onClose} aria-label="Close">
+            <X className="w-[18px] h-[18px]" />
+          </button>
+        </header>
 
-          {/* OK button */}
-          <div className="mt-8">
-            <button
-              type="button"
-              onClick={onClose}
-              className={cn(
-                'w-full h-11 rounded-xl text-[14px] font-semibold text-white transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2',
-                btnBg,
-              )}
-            >
-              {okText}
-            </button>
-          </div>
+        <div className="modal-body">
+          {lines.map((line, idx) => (
+            <p key={idx} className="modal-message">{line}</p>
+          ))}
         </div>
+
+        <footer className="modal-foot">
+          <button ref={btnRef} type="button" className="btn-primary btn-sm" onClick={onClose}>
+            {okText}
+          </button>
+        </footer>
       </div>
     </div>,
     document.body,

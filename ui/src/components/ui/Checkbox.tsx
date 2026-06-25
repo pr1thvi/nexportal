@@ -58,10 +58,10 @@ export function Checkbox({
         disabled={disabled}
         onClick={toggle}
         className={cn(
-          'flex-shrink-0 rounded-md border-2 transition-all duration-150 flex items-center justify-center focus:outline-none focus:ring-2 focus:ring-offset-1',
+          'flex-shrink-0 rounded-sm border-2 transition-all duration-150 flex items-center justify-center focus:outline-none focus:ring-[3px] focus:ring-offset-1',
           size === 'sm' ? 'h-4 w-4' : 'h-5 w-5',
           isActive
-            ? 'focus:ring-[color:var(--primary,#000080)]/40'
+            ? 'focus:ring-[color:var(--primary,#000080)]/20'
             : 'focus:ring-gray-300',
           error && !isActive
             ? 'border-red-400'
@@ -71,7 +71,7 @@ export function Checkbox({
         style={
           isActive
             ? { background: 'var(--primary, #000080)', borderColor: 'var(--primary, #000080)' }
-            : { background: 'white', borderColor: error ? undefined : '#D1D5DB' }
+            : { background: 'var(--surface-card, #fff)', borderColor: error ? undefined : 'color-mix(in srgb, var(--primary, #000080) 28%, transparent)' }
         }
       >
         {indeterminate ? (
@@ -83,7 +83,7 @@ export function Checkbox({
       {(label || description) && (
         <label htmlFor={checkboxId} className={cn('flex flex-col', !disabled && 'cursor-pointer')}>
           {label && (
-            <span className={cn('font-medium text-label-primary leading-tight', size === 'sm' ? 'text-[13px]' : 'text-callout')}>
+            <span className={cn('font-medium text-label-primary leading-tight', size === 'sm' ? 'text-[12px]' : 'text-[13px]')}>
               {label}
             </span>
           )}

@@ -1,17 +1,15 @@
 'use client'
 
-import React, { type ReactNode, useState, useMemo, useCallback } from 'react'
+import React, { type ReactNode, useState, useMemo, useCallback, useRef, useEffect } from 'react'
 import {
   Eye, CheckCircle, XCircle, Pencil, Trash2,
-  ChevronUp, ChevronDown,
-  ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight,
-  Search, X, ArrowUpDown, SlidersHorizontal,
+  ChevronUp, ChevronDown, ChevronsUpDown,
+  ChevronLeft, ChevronRight,
+  Search, X, Settings2,
 } from 'lucide-react'
 import { cn } from '../../lib/cn'
 import { Checkbox }   from './Checkbox'
 import { TableSkeleton } from './Skeleton'
-import { EmptyState } from './EmptyState'
-import { Button }     from './Button'
 import { Tooltip }    from './Tooltip'
 import { Badge }      from './Badge'
 
@@ -29,6 +27,8 @@ export interface TableColumn<T = any> {
   filterOptions?: { value: string; label: string }[]
   width?: string
   align?: 'left' | 'center' | 'right'
+  /** When false, the column can't be hidden via the column-toggle menu. */
+  hideable?: boolean
 }
 
 // ── DataTable props ──────────────────────────────────────────────────────────
@@ -84,6 +84,8 @@ export interface DataTableProps<T = any> {
   rowActions?: (item: T, index: number) => ReactNode
   /** Header label for the actions column (default: empty — no header text) */
   actionsHeader?: string
+  /** Show a "Columns" menu in the toolbar to toggle column visibility. */
+  columnToggle?: boolean
 }
 
 type SortDir = 'asc' | 'desc' | null
@@ -118,6 +120,7 @@ export function DataTable<T extends Record<string, any>>({
   toolbar,
   rowActions,
   actionsHeader = '',
+  columnToggle = false,
 }: DataTableProps<T>) {
 
   const [globalSearch,  setGlobalSearch]  = useState('')
@@ -130,6 +133,35 @@ export function DataTable<T extends Record<string, any>>({
   const isControlled = controlledSelectedKeys !== undefined
   const selected = isControlled ? new Set(controlledSelectedKeys) : internalSelected
   const [openFilter,    setOpenFilter]    = useState<string | null>(null)
+
+  // ── Column visibility ───────────────────────────────────────────────────────
+  const [visibleKeys, setVisibleKeys] = useState<string[]>(() => columns.map((c) => c.key))
+  const [colMenuOpen, setColMenuOpen] = useState(false)
+  const colMenuRef = useRef<HTMLDivElement>(null)
+
+  // Keep visibleKeys in sync when the column set changes structurally
+  const columnKeysStr = columns.map((c) => c.key).join(',')
+  useEffect(() => {
+    setVisibleKeys(columns.map((c) => c.key))
+  }, [columnKeysStr]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Close the column menu on outside click
+  useEffect(() => {
+    if (!colMenuOpen) return
+    const handler = (e: MouseEvent) => {
+      if (!colMenuRef.current?.contains(e.target as Node)) setColMenuOpen(false)
+    }
+    document.addEventListener('mousedown', handler)
+    return () => document.removeEventListener('mousedown', handler)
+  }, [colMenuOpen])
+
+  const renderedColumns = columnToggle ? columns.filter((c) => visibleKeys.includes(c.key)) : columns
+  const hideableKeys = columns.filter((c) => c.hideable !== false).map((c) => c.key)
+  const visibleHideable = visibleKeys.filter((k) => hideableKeys.includes(k))
+  const isLastVisibleHideable = (key: string) => visibleHideable.length === 1 && visibleHideable[0] === key
+  function toggleColumn(key: string) {
+    setVisibleKeys((prev) => (prev.includes(key) ? prev.filter((k) => k !== key) : [...prev, key]))
+  }
 
   // ── Filtered + sorted data ──────────────────────────────────────────────────
   const processed = useMemo(() => {
@@ -181,9 +213,12 @@ export function DataTable<T extends Record<string, any>>({
   }, [])
 
   function handleSort(key: string) {
+    // nrai behaviour: toggle asc/desc on the active column
     if (sortKey !== key) { setSortKey(key); setSortDir('asc') }
-    else if (sortDir === 'asc') setSortDir('desc')
-    else { setSortKey(null); setSortDir(null) }
+    else setSortDir((d) => (d === 'asc' ? 'desc' : 'asc'))
+  }
+  function toggleFilter(key: string) {
+    setOpenFilter((prev) => (prev === key ? null : key))
   }
 
   // ── Selection ───────────────────────────────────────────────────────────────
@@ -219,22 +254,20 @@ export function DataTable<T extends Record<string, any>>({
     return nums
   }, [page, totalPages])
 
-  const hasColumnControls = columns.some((c) => c.searchable || c.filterOptions?.length)
-  const cellPadY = compact ? 'py-2' : 'py-3'
-  const totalColspan = columns.length + (selectable ? 1 : 0) + (rowActions ? 1 : 0)
+  const totalColspan = renderedColumns.length + (selectable ? 1 : 0) + (rowActions ? 1 : 0)
 
   if (isLoading) {
     const colCount = Math.max(totalColspan, 1)
     return (
       <div
-        className={cn('flex flex-col bg-white rounded-xl border border-gray-200 overflow-hidden', className)}
-        style={{ boxShadow: '0 1px 2px rgba(0,0,0,0.04), 0 2px 8px rgba(0,0,0,0.04)', ...style }}
+        className={cn('flex flex-col bg-surface-primary rounded-[8px] border border-separator-opaque overflow-hidden', className)}
+        style={{ boxShadow: 'var(--shadow-sm)', ...style }}
       >
         {(title || description || searchable || toolbar) && (
-          <div className="flex items-center justify-between gap-3 px-4 py-3 border-b border-gray-200">
+          <div className="flex items-center justify-between gap-3 px-4 py-3 border-b border-separator-opaque">
             <div className="min-w-0 flex-1">
-              {title       && <p className="text-sm font-semibold text-gray-900 leading-tight">{title}</p>}
-              {description && <p className="text-xs text-gray-400 mt-0.5">{description}</p>}
+              {title       && <p className="text-[13px] font-semibold text-label-primary leading-tight">{title}</p>}
+              {description && <p className="text-xs text-label-tertiary mt-0.5">{description}</p>}
             </div>
             {toolbar && <div className="flex items-center gap-2 shrink-0">{toolbar}</div>}
           </div>
@@ -246,47 +279,10 @@ export function DataTable<T extends Record<string, any>>({
 
   return (
     <div
-      className={cn('flex flex-col bg-white rounded-xl border border-gray-200 overflow-hidden', className)}
-      style={{ boxShadow: '0 1px 2px rgba(0,0,0,0.04), 0 2px 8px rgba(0,0,0,0.04)', ...style }}
+      className={cn('flex flex-col bg-surface-primary rounded-[8px] border border-separator-opaque overflow-hidden', className)}
+      style={{ boxShadow: 'var(--shadow-sm)', ...style }}
     >
-      {/* ── Toolbar ─────────────────────────────────────────────────────────── */}
-      {(title || description || searchable || toolbar || activeFiltersCount > 0) && (
-        <div className="flex items-center justify-between gap-3 px-4 py-3 border-b border-gray-200">
-          <div className="min-w-0 flex-1">
-            {title       && <p className="text-sm font-semibold text-gray-900 leading-tight">{title}</p>}
-            {description && <p className="text-xs text-gray-400 mt-0.5">{description}</p>}
-          </div>
-          <div className="flex items-center gap-2 shrink-0 flex-wrap justify-end">
-            {toolbar}
-            {/* Clear filters — Button ghost sm */}
-            {activeFiltersCount > 0 && (
-              <Button variant="ghost" size="sm" onClick={clearAllFilters}>
-                <X className="h-3 w-3 mr-1" />
-                Clear {activeFiltersCount} filter{activeFiltersCount !== 1 ? 's' : ''}
-              </Button>
-            )}
-            {/* Search input — custom inline (Input component is form-oriented, this is inline toolbar search) */}
-            {searchable && (
-              <div className="flex items-center gap-1.5 rounded-lg border border-gray-200 bg-gray-50 px-3 py-1.5 min-w-[200px] focus-within:border-gray-300 focus-within:bg-white transition-all">
-                <Search className="h-3.5 w-3.5 text-gray-400 shrink-0" />
-                <input
-                  value={globalSearch}
-                  onChange={(e) => handleGlobalSearch(e.target.value)}
-                  placeholder={searchPlaceholder}
-                  className="w-full bg-transparent text-xs text-gray-700 placeholder:text-gray-400 outline-none"
-                />
-                {globalSearch && (
-                  <button onClick={() => handleGlobalSearch('')} className="text-gray-400 hover:text-gray-600 transition-colors">
-                    <X className="h-3 w-3" />
-                  </button>
-                )}
-              </div>
-            )}
-          </div>
-        </div>
-      )}
-
-      {/* ── Selection announcement bar ──────────────────────────────────────── */}
+      {/* ── Selection bar (opt-in) ──────────────────────────────────────────── */}
       {selectable && someSelected && (
         <div
           className="flex items-center justify-between gap-3 px-4 py-2 text-xs font-medium text-white"
@@ -305,164 +301,201 @@ export function DataTable<T extends Record<string, any>>({
         </div>
       )}
 
-      {/* ── Table ───────────────────────────────────────────────────────────── */}
-      <div className="overflow-x-auto">
-        <table className="w-full">
-          <thead className={cn(stickyHeader && 'sticky top-0 z-10')}>
+      {/* ── Toolbar: Total + controls (nrai header bar) ──────────────────────── */}
+      <div className="dt-toolbar">
+        <div className="flex items-baseline gap-2 min-w-0">
+          {title && <span className="text-[13px] font-semibold text-label-primary truncate">{title}</span>}
+          <span className="dt-toolbar-count">Total: {totalRows} {totalRows === 1 ? 'Record' : 'Records'}</span>
+        </div>
+        <div className="flex items-center gap-2.5 flex-wrap justify-end">
+          {toolbar}
+          {searchable && (
+            <div className="flex items-center gap-1.5 rounded-sm border border-separator-opaque bg-surface-primary px-2.5 py-1 min-w-[180px] focus-within:border-primary transition-colors">
+              <Search className="h-3.5 w-3.5 text-label-tertiary shrink-0" />
+              <input
+                value={globalSearch}
+                onChange={(e) => handleGlobalSearch(e.target.value)}
+                placeholder={searchPlaceholder}
+                className="w-full bg-transparent text-[12px] text-label-primary placeholder:text-label-tertiary outline-none"
+              />
+              {globalSearch && (
+                <button onClick={() => handleGlobalSearch('')} className="text-label-tertiary hover:text-label-primary transition-colors">
+                  <X className="h-3 w-3" />
+                </button>
+              )}
+            </div>
+          )}
+          {activeFiltersCount > 0 && (
+            <button onClick={clearAllFilters} className="btn-plain btn-sm">
+              Clear {activeFiltersCount} filter{activeFiltersCount !== 1 ? 's' : ''}
+            </button>
+          )}
+          {pagination && (
+            <label className="flex items-center gap-1.5 text-[11px] text-label-tertiary whitespace-nowrap">
+              Rows per page
+              <select
+                value={pageSize}
+                onChange={(e) => { setPageSize(Number(e.target.value)); setPage(1) }}
+                className="rounded-sm border border-separator-opaque bg-surface-primary px-1.5 py-1 text-[12px] text-label-primary outline-none cursor-pointer"
+              >
+                {pageSizeOptions.map((n) => <option key={n} value={n}>{n}</option>)}
+              </select>
+            </label>
+          )}
+          {columnToggle && (
+            <div className="relative" ref={colMenuRef}>
+              <button
+                type="button"
+                onClick={() => setColMenuOpen((v) => !v)}
+                className="btn-secondary btn-sm inline-flex items-center gap-1.5"
+                aria-haspopup="menu"
+                aria-expanded={colMenuOpen}
+              >
+                <Settings2 className="h-3.5 w-3.5" />
+                Columns
+              </button>
+              {colMenuOpen && (
+                <div
+                  role="menu"
+                  className="absolute right-0 top-full mt-1.5 z-50 min-w-[200px] max-h-[280px] overflow-y-auto bg-surface-primary rounded-[8px] border border-separator-opaque shadow-lg p-1.5"
+                >
+                  <div className="px-2 pt-1 pb-1.5 mb-1 border-b border-separator text-[11px] font-semibold text-label-tertiary uppercase tracking-wide">
+                    Toggle columns
+                  </div>
+                  {columns.map((col) => {
+                    const isVisible = visibleKeys.includes(col.key)
+                    const locked = col.hideable === false || (isVisible && isLastVisibleHideable(col.key))
+                    return (
+                      <label
+                        key={col.key}
+                        className={cn(
+                          'flex items-center gap-2 px-2 py-1.5 rounded-sm text-[12px] text-label-secondary select-none transition-colors',
+                          locked ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer hover:bg-surface-secondary',
+                        )}
+                      >
+                        <input
+                          type="checkbox"
+                          checked={isVisible}
+                          disabled={locked}
+                          onChange={() => !locked && toggleColumn(col.key)}
+                          className="accent-[color:var(--primary,#000080)]"
+                        />
+                        <span className="truncate">{col.header}</span>
+                      </label>
+                    )
+                  })}
+                </div>
+              )}
+            </div>
+          )}
+        </div>
+      </div>
 
-            {/* Header row */}
-            <tr className="border-b border-gray-200 bg-gray-50">
+      {/* ── Table (nrai .data-table) ─────────────────────────────────────────── */}
+      <div className="overflow-x-auto">
+        <table className={cn('data-table', compact && 'is-compact', striped && 'is-striped')}>
+          <thead className={cn(stickyHeader && 'sticky top-0 z-10')}>
+            <tr>
               {selectable && (
-                <th className="w-10 px-4 py-3">
-                  {/* Checkbox component — size sm, no label */}
-                  <Checkbox
-                    size="sm"
-                    checked={allVisibleSelected}
-                    indeterminate={!allVisibleSelected && someSelected}
-                    onChange={toggleAll}
-                  />
+                <th style={{ width: 40 }}>
+                  <div className="dt-th">
+                    <Checkbox
+                      size="sm"
+                      checked={allVisibleSelected}
+                      indeterminate={!allVisibleSelected && someSelected}
+                      onChange={toggleAll}
+                    />
+                  </div>
                 </th>
               )}
-              {columns.map((col) => {
-                const isActive = sortKey === col.key
+              {renderedColumns.map((col) => {
+                const isActive   = sortKey === col.key
+                const filterable = !!(col.searchable || col.filterOptions?.length)
+                const filterOn   = openFilter === col.key
+                const hasValue   = !!columnFilters[col.key]
                 return (
-                  <th
-                    key={col.key}
-                    style={{ width: col.width }}
-                    onClick={() => col.sortable && handleSort(col.key)}
-                    className={cn(
-                      'px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider',
-                      col.align === 'center' && 'text-center',
-                      col.align === 'right'  && 'text-right',
-                      col.sortable && 'cursor-pointer select-none hover:text-gray-700 transition-colors',
-                      isActive && 'text-gray-800',
-                      col.headerClassName,
-                    )}
-                  >
-                    <div className={cn(
-                      'flex items-center gap-1.5',
-                      col.align === 'center' && 'justify-center',
-                      col.align === 'right'  && 'justify-end',
-                    )}>
-                      <span>{col.header}</span>
-                      {col.sortable && (
-                        <span className="shrink-0">
-                          {isActive && sortDir === 'asc' ? (
-                            <ChevronUp   className="h-3.5 w-3.5" style={{ color: 'var(--primary,#000080)' }} />
-                          ) : isActive && sortDir === 'desc' ? (
-                            <ChevronDown className="h-3.5 w-3.5" style={{ color: 'var(--primary,#000080)' }} />
-                          ) : (
-                            <ArrowUpDown className="h-3.5 w-3.5 opacity-30" />
+                  <th key={col.key} style={{ width: col.width }} className={col.headerClassName}>
+                    <div className="dt-th">
+                      <span className={cn(
+                        col.align === 'center' && 'mx-auto',
+                        col.align === 'right'  && 'ml-auto',
+                      )}>{col.header}</span>
+                      {(col.sortable || filterable) && (
+                        <div className="dt-th-icons">
+                          {col.sortable && (
+                            <button type="button" className="dt-icon-btn" onClick={() => handleSort(col.key)} aria-label="Sort">
+                              {isActive && sortDir === 'asc' ? (
+                                <ChevronUp className="h-3.5 w-3.5" style={{ color: 'var(--primary,#000080)' }} />
+                              ) : isActive && sortDir === 'desc' ? (
+                                <ChevronDown className="h-3.5 w-3.5" style={{ color: 'var(--primary,#000080)' }} />
+                              ) : (
+                                <ChevronsUpDown className="h-3.5 w-3.5" />
+                              )}
+                            </button>
                           )}
-                        </span>
-                      )}
-                      {(col.searchable || col.filterOptions?.length) && (
-                        <button
-                          onClick={(e) => {
-                            e.stopPropagation()
-                            setOpenFilter(openFilter === col.key ? null : col.key)
-                          }}
-                          className={cn(
-                            'p-0.5 rounded transition-colors shrink-0',
-                            columnFilters[col.key] || openFilter === col.key
-                              ? 'opacity-100'
-                              : 'opacity-30 hover:opacity-60',
+                          {filterable && (
+                            <button
+                              type="button"
+                              className="dt-icon-btn"
+                              data-active={filterOn || hasValue}
+                              onClick={() => toggleFilter(col.key)}
+                              aria-label="Filter"
+                            >
+                              <Search className="h-3 w-3" />
+                            </button>
                           )}
-                          style={
-                            columnFilters[col.key] || openFilter === col.key
-                              ? { color: 'var(--primary,#000080)' }
-                              : {}
-                          }
-                        >
-                          <SlidersHorizontal className="h-3 w-3" />
-                        </button>
+                        </div>
                       )}
-                      {columnFilters[col.key] && (
-                          <span
-                            className="h-1.5 w-1.5 rounded-full shrink-0"
-                            style={{ background: 'var(--accent,#FF9933)' }}
-                          />
-                        )}
                     </div>
+                    {filterOn && filterable && (
+                      <div className="dt-filter">
+                        {col.filterOptions?.length ? (
+                          <select
+                            autoFocus
+                            value={columnFilters[col.key] ?? ''}
+                            onChange={(e) => handleColumnFilter(col.key, e.target.value)}
+                            className="input-base text-[11px]"
+                          >
+                            <option value="">All</option>
+                            {col.filterOptions.map((opt) => (
+                              <option key={opt.value} value={opt.value}>{opt.label}</option>
+                            ))}
+                          </select>
+                        ) : (
+                          <div className="flex items-center gap-1">
+                            <input
+                              autoFocus
+                              value={columnFilters[col.key] ?? ''}
+                              onChange={(e) => handleColumnFilter(col.key, e.target.value)}
+                              placeholder={`Search ${col.header.toLowerCase()}…`}
+                              className="input-base text-[11px]"
+                            />
+                            {hasValue && (
+                              <button type="button" className="dt-icon-btn" onClick={() => handleColumnFilter(col.key, '')} aria-label="Clear filter">
+                                <X className="h-3 w-3" />
+                              </button>
+                            )}
+                          </div>
+                        )}
+                      </div>
+                    )}
                   </th>
                 )
               })}
-              {/* Actions column header */}
               {rowActions && (
-                <th className="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider w-px whitespace-nowrap">
-                  {actionsHeader}
+                <th style={{ width: 1 }} className="whitespace-nowrap">
+                  <div className="dt-th"><span>{actionsHeader}</span></div>
                 </th>
               )}
             </tr>
-
-            {/* Column filter row */}
-            {hasColumnControls && columns.some((c) => openFilter === c.key) && (
-              <tr className="border-b border-gray-100 bg-white">
-                {selectable && <td />}
-                {columns.map((col) => (
-                  <td key={col.key} className="px-3 py-2 align-top">
-                    {openFilter === col.key && col.searchable && !col.filterOptions?.length && (
-                      <div className="flex items-center gap-1.5 rounded border border-gray-200 bg-gray-50 px-2.5 py-1.5 focus-within:border-gray-300 focus-within:bg-white transition-all">
-                        <Search className="h-3 w-3 text-gray-400 shrink-0" />
-                        <input
-                          autoFocus
-                          value={columnFilters[col.key] ?? ''}
-                          onChange={(e) => handleColumnFilter(col.key, e.target.value)}
-                          placeholder={`Filter ${col.header.toLowerCase()}…`}
-                          className="w-full text-xs text-gray-700 placeholder:text-gray-400 bg-transparent outline-none"
-                        />
-                        {columnFilters[col.key] && (
-                          <button onClick={() => handleColumnFilter(col.key, '')} className="text-gray-400 hover:text-gray-600">
-                            <X className="h-2.5 w-2.5" />
-                          </button>
-                        )}
-                      </div>
-                    )}
-                    {openFilter === col.key && col.filterOptions?.length && (
-                      <div className="flex flex-wrap gap-1">
-                        <FilterChip active={!columnFilters[col.key]} onClick={() => handleColumnFilter(col.key, '')} label="All" />
-                        {col.filterOptions.map((opt) => (
-                          <FilterChip
-                            key={opt.value}
-                            active={columnFilters[col.key] === opt.value}
-                            onClick={() =>
-                              handleColumnFilter(col.key, columnFilters[col.key] === opt.value ? '' : opt.value)
-                            }
-                            label={opt.label}
-                          />
-                        ))}
-                      </div>
-                    )}
-                  </td>
-                ))}
-                {rowActions && <td />}
-              </tr>
-            )}
           </thead>
 
-          <tbody className="divide-y divide-gray-200">
-
-            {/* Empty state — uses EmptyState component */}
+          <tbody>
             {visibleRows.length === 0 && (
               <tr>
-                  <td colSpan={totalColspan}>
-                  <EmptyState
-                    icon={<Search className="w-6 h-6 text-label-tertiary" />}
-                    title={emptyMessage}
-                    description={activeFiltersCount > 0 ? 'Try adjusting your filters to find what you\'re looking for.' : undefined}
-                    action={
-                      activeFiltersCount > 0 ? (
-                        <Button variant="primary" size="sm" onClick={clearAllFilters}>
-                          Clear filters
-                        </Button>
-                      ) : undefined
-                    }
-                  />
-                </td>
+                <td colSpan={totalColspan} className="dt-empty">{emptyMessage}</td>
               </tr>
             )}
-
-            {/* Data rows — matching C&J px-4 py-3 row height */}
             {visibleRows.map((item, index) => {
               const id = keyExtractor(item)
               const isSelected = selected.has(id)
@@ -471,51 +504,17 @@ export function DataTable<T extends Record<string, any>>({
                 <tr
                   key={id}
                   onClick={() => { onRowClick?.(item); if (selectable) toggleRow(id) }}
-                  className={cn(
-                    'group transition-all duration-150',
-                    striped && index % 2 === 1 && !isSelected ? 'bg-gray-50/40' : 'bg-white',
-                    isSelected
-                      ? 'bg-[color:var(--primary,#000080)]/[0.04]'
-                      : isClickable
-                        ? 'hover:bg-gray-50/80'
-                        : 'hover:bg-gray-50/60',
-                    isClickable && 'cursor-pointer',
-                  )}
-                  style={
-                    isSelected
-                      ? { boxShadow: 'inset 3px 0 0 var(--primary,#000080)' }
-                      : undefined
-                  }
-                  onMouseEnter={(e) => {
-                    if (!isSelected) {
-                      (e.currentTarget as HTMLTableRowElement).style.boxShadow = 'inset 3px 0 0 rgba(0,0,0,0.08)'
-                    }
-                  }}
-                  onMouseLeave={(e) => {
-                    if (!isSelected) {
-                      (e.currentTarget as HTMLTableRowElement).style.boxShadow = ''
-                    }
-                  }}
+                  className={cn(isSelected && 'is-selected', isClickable && 'cursor-pointer')}
                 >
                   {selectable && (
-                    <td
-                      className="px-4 py-3"
-                      onClick={(e) => { e.stopPropagation(); toggleRow(id) }}
-                    >
-                      {/* Checkbox component — size sm */}
-                      <Checkbox
-                        size="sm"
-                        checked={isSelected}
-                        onChange={() => toggleRow(id)}
-                      />
+                    <td onClick={(e) => { e.stopPropagation(); toggleRow(id) }}>
+                      <Checkbox size="sm" checked={isSelected} onChange={() => toggleRow(id)} />
                     </td>
                   )}
-                  {columns.map((col) => (
+                  {renderedColumns.map((col) => (
                     <td
                       key={col.key}
                       className={cn(
-                        'px-4 text-sm text-gray-900',
-                        cellPadY,
                         col.align === 'center' && 'text-center',
                         col.align === 'right'  && 'text-right',
                         col.className,
@@ -525,12 +524,8 @@ export function DataTable<T extends Record<string, any>>({
                       {col.render ? col.render(item, index) : (item[col.key] ?? '—')}
                     </td>
                   ))}
-                  {/* Row actions cell — stop propagation so clicks don't trigger onRowClick */}
                   {rowActions && (
-                    <td
-                      className={cn('px-3 text-right', cellPadY)}
-                      onClick={(e) => e.stopPropagation()}
-                    >
+                    <td className="dt-actions text-right" onClick={(e) => e.stopPropagation()}>
                       {rowActions(item, index)}
                     </td>
                   )}
@@ -541,80 +536,38 @@ export function DataTable<T extends Record<string, any>>({
         </table>
       </div>
 
-      {/* ── Pagination — uses Button component ──────────────────────────────── */}
-      {pagination && (
-        <div className="flex items-center justify-between gap-4 px-4 py-3 border-t border-gray-200 flex-wrap bg-gray-50">
-          {/* Left: count + page size */}
-          <div className="flex items-center gap-3">
-            <span className="text-xs text-gray-500 tabular-nums">
-              {totalRows === 0
-                ? 'No results'
-                : `${(page - 1) * pageSize + 1}–${Math.min(page * pageSize, totalRows)} of ${totalRows.toLocaleString()}`}
-            </span>
-            <div className="flex items-center gap-1.5">
-              <span className="text-xs text-gray-400">Rows:</span>
-              <select
-                value={pageSize}
-                onChange={(e) => { setPageSize(Number(e.target.value)); setPage(1) }}
-                className="rounded border border-gray-200 bg-white px-2 py-0.5 text-xs text-gray-700 outline-none cursor-pointer hover:border-gray-300 transition-colors"
-              >
-                {pageSizeOptions.map((n) => <option key={n} value={n}>{n}</option>)}
-              </select>
-            </div>
-          </div>
-
-          {/* Right: page buttons — Button ghost/primary sm */}
+      {/* ── Footer pagination (nrai) ─────────────────────────────────────────── */}
+      {pagination && totalRows > 0 && (
+        <div className="dt-footer">
+          <span className="dt-footer-range tabular-nums">
+            {(page - 1) * pageSize + 1}–{Math.min(page * pageSize, totalRows)} of {totalRows.toLocaleString('en-IN')}
+          </span>
           <div className="flex items-center gap-0.5">
-            <Button variant="ghost" size="sm" disabled={page === 1}         onClick={() => setPage(1)}>
-              <ChevronsLeft className="h-3.5 w-3.5" />
-            </Button>
-            <Button variant="ghost" size="sm" disabled={page === 1}         onClick={() => setPage((p) => p - 1)}>
-              <ChevronLeft className="h-3.5 w-3.5" />
-            </Button>
-
+            <button type="button" className="dt-page-btn" disabled={page === 1} onClick={() => setPage((p) => p - 1)} aria-label="Previous page">
+              <ChevronLeft className="h-4 w-4" />
+            </button>
             {pageNumbers.map((p, i) =>
               p === '…' ? (
-                <span key={`el-${i}`} className="px-1.5 text-xs text-gray-400 select-none">…</span>
+                <span key={`el-${i}`} className="dt-page-ellipsis">…</span>
               ) : (
-                <Button
+                <button
                   key={p}
-                  size="sm"
-                  variant={page === p ? 'primary' : 'ghost'}
+                  type="button"
+                  className={cn('dt-page-btn', page === p && 'is-active')}
                   onClick={() => setPage(p as number)}
-                  className="min-w-[28px] tabular-nums"
+                  aria-current={page === p ? 'page' : undefined}
                 >
                   {p}
-                </Button>
+                </button>
               )
             )}
-
-            <Button variant="ghost" size="sm" disabled={page >= totalPages} onClick={() => setPage((p) => p + 1)}>
-              <ChevronRight className="h-3.5 w-3.5" />
-            </Button>
-            <Button variant="ghost" size="sm" disabled={page >= totalPages} onClick={() => setPage(totalPages)}>
-              <ChevronsRight className="h-3.5 w-3.5" />
-            </Button>
+            <button type="button" className="dt-page-btn" disabled={page >= totalPages} onClick={() => setPage((p) => p + 1)} aria-label="Next page">
+              <ChevronRight className="h-4 w-4" />
+            </button>
           </div>
         </div>
       )}
     </div>
-  )
-}
-
-// ── FilterChip (internal only) ────────────────────────────────────────────────
-
-function FilterChip({ active, onClick, label }: { active: boolean; onClick: () => void; label: string }) {
-  return (
-    <button
-      onClick={onClick}
-      className={cn(
-        'rounded-full px-2.5 py-0.5 text-[10px] font-semibold border transition-colors',
-        active ? 'text-white' : 'border-gray-200 text-gray-500 hover:border-gray-300',
-      )}
-      style={active ? { background: 'var(--primary,#000080)', borderColor: 'var(--primary,#000080)' } : {}}
-    >
-      {label}
-    </button>
   )
 }
 
@@ -708,7 +661,7 @@ export function ActionButtons({
             onClick={onApprove}
             disabled={disabled || approveDisabled}
             aria-label="Approve"
-            className="p-1.5 rounded-md text-green-600 hover:bg-green-50 hover:text-green-700 disabled:text-gray-300 disabled:hover:bg-transparent disabled:cursor-not-allowed transition-colors"
+            className="p-1.5 rounded-md text-green-600 hover:bg-green-50 hover:text-green-700 disabled:text-label-tertiary disabled:hover:bg-transparent disabled:cursor-not-allowed transition-colors"
           >
             <CheckCircle className="w-4 h-4" />
           </button>
@@ -721,7 +674,7 @@ export function ActionButtons({
             onClick={onReject}
             disabled={disabled || rejectDisabled}
             aria-label="Reject"
-            className="p-1.5 rounded-md text-orange-500 hover:bg-orange-50 hover:text-orange-600 disabled:text-gray-300 disabled:hover:bg-transparent disabled:cursor-not-allowed transition-colors"
+            className="p-1.5 rounded-md text-orange-500 hover:bg-orange-50 hover:text-orange-600 disabled:text-label-tertiary disabled:hover:bg-transparent disabled:cursor-not-allowed transition-colors"
           >
             <XCircle className="w-4 h-4" />
           </button>
@@ -734,7 +687,7 @@ export function ActionButtons({
             onClick={onEdit}
             disabled={disabled}
             aria-label="Edit"
-            className="p-1.5 rounded-md text-gray-500 hover:bg-gray-100 hover:text-gray-700 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+            className="p-1.5 rounded-md text-label-secondary hover:bg-surface-secondary hover:text-label-primary disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
           >
             <Pencil className="w-4 h-4" />
           </button>

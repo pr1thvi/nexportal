@@ -323,8 +323,14 @@ export function DashboardLayout({
         backgroundColor: 'var(--bg, #fff)', borderBottom: '1px solid var(--border, #eaeaea)',
         display: 'flex', alignItems: 'center', padding: '0 16px', zIndex: 250
       }}>
-        <button type="button" className="header-hamburger" onClick={toggleMobileSidebar} aria-label="Toggle navigation" style={{
-          display: 'none', background: 'none', border: 'none', padding: 8, cursor: 'pointer', marginRight: 8
+        <button type="button" className="header-hamburger" onClick={() => {
+          if (typeof window !== 'undefined' && window.innerWidth <= 1024) {
+            toggleMobileSidebar()
+          } else {
+            toggleCollapsed()
+          }
+        }} aria-label="Toggle navigation" style={{
+          background: 'none', border: 'none', padding: 8, cursor: 'pointer', marginRight: 8
         }}>
           <Menu size={20} />
         </button>
@@ -430,30 +436,9 @@ export function DashboardLayout({
           #sidebar { transform: translateX(-100%); width: var(--sidebar-w, 228px) !important; }
           #sidebar.open { transform: translateX(0); }
           #main { left: 0 !important; }
-          .header-hamburger { display: block !important; }
           .user-chip-info { display: none !important; }
-          .sidebar-collapse-btn { display: none !important; }
         }
       `}} />
-
-      {/* Floating collapse toggle - Desktop only */}
-      <button
-        onClick={toggleCollapsed}
-        className={`sidebar-collapse-btn ${collapsed ? 'collapsed' : ''}`}
-        aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
-        style={{
-          display: 'flex', alignItems: 'center', justifyContent: 'center',
-          position: 'fixed', top: '50%', transform: 'translateY(-50%)', zIndex: 250,
-          width: 24, height: 24, borderRadius: '50%', backgroundColor: 'var(--surface-elevated, #fff)',
-          border: '1px solid var(--border)', boxShadow: '0 4px 12px rgba(0,0,0,0.08)',
-          color: 'var(--muted)', cursor: 'pointer', transition: 'left 0.2s ease',
-          left: collapsed ? 'calc(var(--sidebar-collapsed, 56px) - 12px)' : 'calc(var(--sidebar-w, 228px) - 12px)'
-        }}
-        onMouseEnter={(e) => { e.currentTarget.style.color = 'var(--fg)'; e.currentTarget.style.transform = 'translateY(-50%) scale(1.1)'; }}
-        onMouseLeave={(e) => { e.currentTarget.style.color = 'var(--muted)'; e.currentTarget.style.transform = 'translateY(-50%) scale(1)'; }}
-      >
-        {collapsed ? <ChevronsRight size={14} /> : <ChevronsLeft size={14} />}
-      </button>
     </div>
   )
 }

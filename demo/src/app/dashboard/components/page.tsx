@@ -480,20 +480,21 @@ export default function ComponentsPage() {
           <PreviewCard>
             <DataTable
               columns={[
-                { key: 'id', header: '#', render: (_, i) => <span className="text-label-tertiary font-mono text-footnote">{i + 1}</span>, className: 'w-10' },
-                { key: 'member', header: 'Member', render: (o: Order) => <span className="font-medium text-label-primary">{o.member}</span> },
+                { key: 'id', header: '#', hideable: false, render: (_, i) => <span className="text-label-tertiary font-mono text-footnote">{i + 1}</span>, className: 'w-10' },
+                { key: 'member', header: 'Member', hideable: false, render: (o: Order) => <span className="font-medium text-label-primary">{o.member}</span> },
                 { key: 'item',   header: 'Item',   render: (o: Order) => <span className="text-label-secondary">{o.item}</span> },
                 { key: 'amount', header: 'Amount', render: (o: Order) => <span className="font-semibold">{o.amount}</span> },
                 { key: 'status', header: 'Status', render: (o: Order) => <StatusBadge status={o.status} /> },
                 { key: 'date',   header: 'Date',   render: (o: Order) => <span className="text-footnote text-label-tertiary">{o.date}</span> },
                 {
-                  key: 'actions', header: '',
+                  key: 'actions', header: '', hideable: false,
                   render: () => <ActionButtons showView showApprove showReject showEdit onView={() => {}} onApprove={() => {}} onReject={() => {}} onEdit={() => {}} />,
                 },
               ]}
               data={filtered}
               keyExtractor={(o) => o.id}
               emptyMessage="No orders match your search."
+              columnToggle
             />
           </PreviewCard>
         </div>

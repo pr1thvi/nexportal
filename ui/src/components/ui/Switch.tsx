@@ -54,27 +54,34 @@ export function Switch({
           disabled={disabled}
           onClick={toggle}
           className={cn(
-            'relative flex-shrink-0 rounded-full transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-offset-1',
-            size === 'sm' ? 'h-5 w-9' : 'h-6 w-11',
+            'relative flex-shrink-0 rounded-full border transition-all duration-150 focus:outline-none focus:ring-[3px] focus:ring-offset-1',
+            size === 'sm' ? 'h-4 w-7' : 'h-5 w-9',
             error
               ? 'focus:ring-red-300'
               : isOn
-              ? 'focus:ring-[color:var(--primary,#000080)]/40'
+              ? 'focus:ring-[color:var(--primary,#000080)]/20'
               : 'focus:ring-gray-300',
             disabled && 'cursor-not-allowed opacity-50',
           )}
           style={{
             background: error
               ? (isOn ? '#ef4444' : '#FCA5A5')
-              : (isOn ? 'var(--primary, #000080)' : '#D1D5DB'),
+              : (isOn
+                  ? 'var(--primary, #000080)'
+                  : 'color-mix(in srgb, var(--primary, #000080) 8%, var(--surface-card, #fff))'),
+            borderColor: error
+              ? (isOn ? '#ef4444' : '#FCA5A5')
+              : (isOn
+                  ? 'var(--primary, #000080)'
+                  : 'color-mix(in srgb, var(--primary, #000080) 22%, transparent)'),
           }}
         >
           <span
             className={cn(
-              'absolute top-0.5 block rounded-full bg-white shadow-sm transition-transform duration-200',
-              size === 'sm' ? 'h-4 w-4' : 'h-5 w-5',
+              'absolute top-0.5 block rounded-full bg-white shadow-sm transition-transform duration-150',
+              size === 'sm' ? 'h-3 w-3' : 'h-4 w-4',
               isOn
-                ? size === 'sm' ? 'translate-x-4' : 'translate-x-5'
+                ? size === 'sm' ? 'translate-x-[14px]' : 'translate-x-[18px]'
                 : 'translate-x-0.5',
             )}
           />
@@ -82,7 +89,7 @@ export function Switch({
         {(label || description) && (
           <label htmlFor={switchId} className={cn('flex flex-col', !disabled && 'cursor-pointer')}>
             {label && (
-              <span className={cn('text-callout font-medium leading-tight', error ? 'text-red-500' : 'text-label-primary')}>
+              <span className={cn('text-[13px] font-medium leading-tight', error ? 'text-red-500' : 'text-label-primary')}>
                 {label}
               </span>
             )}
