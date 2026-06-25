@@ -13,7 +13,9 @@
 }
 
 @utility badge {
-  @apply inline-flex items-center px-2 py-0.5 rounded-full text-footnote font-medium;
+  /* nrai_template .badge: 10px / 600, 2x7 padding, full radius */
+  @apply inline-flex items-center rounded-full text-[10px] font-semibold leading-none tracking-[-0.01em];
+  padding: 2px 7px;
 }
 
 /* ── Base ──────────────────────────────────────────────────────────────────── */
@@ -349,11 +351,11 @@
   }
   @keyframes nrai-tip-in { from { opacity: 0; } to { opacity: 1; } }
 
-  /* Badges */
-  .badge-active   { @apply badge bg-green-100 text-green-700; }
-  .badge-pending  { @apply badge bg-amber-100 text-amber-700; }
-  .badge-inactive { @apply badge bg-gray-100 text-gray-600; }
-  .badge-rejected { @apply badge bg-red-100 text-red-700; }
+  /* Badges — nrai soft-tinted, dark-aware (translucent fills survive light + dark) */
+  .badge-active   { @apply badge bg-success-soft text-success; }
+  .badge-pending  { @apply badge text-amber-600; background-color: color-mix(in srgb, #f59e0b 15%, transparent); }
+  .badge-inactive { @apply badge text-label-secondary; background-color: color-mix(in srgb, var(--primary, #000080) 8%, transparent); }
+  .badge-rejected { @apply badge text-red-600; background-color: color-mix(in srgb, #ef4444 13%, transparent); }
   .badge-primary  {
     @apply badge;
     background-color: var(--primary-soft, rgba(0,0,128,0.12));
@@ -581,3 +583,31 @@
   from { opacity: 0; }
   to { opacity: 1; }
 }
+
+/* ── Dark mode ──────────────────────────────────────────────────────────────
+ * Ships with the SDK so EVERY app gets it automatically: ColorModeProvider sets
+ * data-theme="dark" on <html>, and these rules flip the neutral design tokens
+ * (surfaces / text / separators) which components read via the Tailwind preset.
+ * Brand tokens (--primary/--accent/--success) are injected per-app by
+ * ThemeProvider and are intentionally NOT hard-coded here, so each portal keeps
+ * its own brand colour in dark mode. btn-primary is lightened (derived from the
+ * app's own --primary) so solid brand buttons stay legible on dark surfaces. */
+[data-theme="dark"] {
+  --surface-card:       oklch(22% 0.02 264);
+  --card-border:        oklch(34% 0.02 264);
+  --surface-primary:    oklch(22% 0.02 264);
+  --surface-secondary:  oklch(16% 0.02 264);
+  --label-primary:      oklch(92% 0 0);
+  --label-secondary:    oklch(70% 0 0);
+  --label-tertiary:     oklch(55% 0 0);
+  --separator:          oklch(100% 0 0 / 0.08);
+  --separator-opaque:   oklch(34% 0.02 264);
+  --primary-on:         oklch(20% 0.03 264);
+}
+[data-theme="dark"] body { background-color: var(--surface-secondary); }
+[data-theme="dark"] .btn-primary      { background-color: color-mix(in srgb, var(--primary, #000080), white 36%); }
+[data-theme="dark"] .btn-primary:hover { background-color: color-mix(in srgb, var(--primary, #000080), white 28%); }
+[data-theme="dark"] .btn-outline,
+[data-theme="dark"] .btn-secondary    { background-color: transparent; }
+[data-theme="dark"] .btn-gray         { background-color: oklch(34% 0.01 264); color: oklch(88% 0 0); }
+[data-theme="dark"] .btn-gray:hover   { background-color: oklch(40% 0.01 264); }

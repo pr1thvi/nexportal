@@ -74,7 +74,7 @@ const DEFAULTS = {
   sidebarStyle:       'full'       as ScaffoldOptions['sidebarStyle'],
   preset:             'blank'      as ScaffoldOptions['preset'],
   primaryColor:       '#000080',
-  accentColor:        '#FF9933',
+  accentColor:        '#1E3A8A',
   successColor:       '#138808',
   brandLogoPath:      'brand/logo.svg',
   apiUrl:             'http://localhost:3000',

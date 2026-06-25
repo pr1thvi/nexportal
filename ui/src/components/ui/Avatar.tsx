@@ -76,7 +76,7 @@ export function AvatarGroup({ avatars, max = 4, size = 'sm', className, style }:
       {visible.map((a, i) => (
         <div
           key={i}
-          className="ring-2 ring-white -ml-2 first:ml-0"
+          className="flex-shrink-0 rounded-full ring-2 ring-[color:var(--surface-primary,#fff)] -ml-2 first:ml-0"
           style={{ zIndex: visible.length - i }}
         >
           <Avatar {...a} size={size} />
@@ -85,9 +85,14 @@ export function AvatarGroup({ avatars, max = 4, size = 'sm', className, style }:
       {extra > 0 && (
         <div
           className={cn(
-            'ring-2 ring-white -ml-2 flex items-center justify-center rounded-full bg-gray-200 font-semibold text-gray-600',
+            'flex-shrink-0 -ml-2 flex items-center justify-center rounded-full font-semibold',
+            'ring-2 ring-[color:var(--surface-primary,#fff)]',
             sizeClasses[size],
           )}
+          style={{
+            background: 'color-mix(in srgb, var(--primary, #000080) 12%, transparent)',
+            color: 'var(--primary, #000080)',
+          }}
         >
           +{extra}
         </div>

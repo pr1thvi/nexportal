@@ -39,7 +39,7 @@ export function genProviders(o: ScaffoldOptions): string {
   const imports = [
     `'use client'`,
     `import { type ReactNode } from 'react'`,
-    `import { ThemeProvider } from '@lucifer91299/ui'`,
+    `import { ThemeProvider, ColorModeProvider } from '@lucifer91299/ui'`,
     `import { QueryClient, QueryClientProvider } from '@tanstack/react-query'`,
     `import theme from '@/theme.config'`,
   ]
@@ -54,7 +54,7 @@ export function genProviders(o: ScaffoldOptions): string {
     let r = inner
     r = `<QueryClientProvider client={queryClient}>${r}</QueryClientProvider>`
     if (o.stateManagement === 'redux-query') r = `<ReduxProvider store={store}>${r}</ReduxProvider>`
-    return `<ThemeProvider theme={theme}>${r}</ThemeProvider>`
+    return `<ThemeProvider theme={theme}><ColorModeProvider>${r}</ColorModeProvider></ThemeProvider>`
   }
 
   return `${imports.join('\n')}

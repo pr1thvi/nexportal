@@ -29,12 +29,12 @@ const variantClass: Record<BadgeVariant, string> = {
   inactive: 'badge-inactive',
   rejected: 'badge-rejected',
   primary:  'badge-primary',
-  // new variants — inline Tailwind (no CSS utility needed)
-  expired:  'inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-medium bg-neutral-100 text-neutral-800 ring-1 ring-inset ring-neutral-200',
-  dead:     'inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-medium bg-neutral-800 text-white',
-  navy:     'inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-medium bg-[color:var(--primary-soft,rgba(0,0,128,0.08))] text-[color:var(--primary,#000080)]',
-  saffron:  'inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-medium bg-[color:var(--accent-soft,rgba(255,153,51,0.12))] text-[color:var(--accent,#FF9933)]',
-  green:    'inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-medium bg-green-100 text-green-700',
+  // new variants — built on the nrai `badge` base (dark-aware token tints)
+  expired:  'badge bg-surface-secondary text-label-secondary',
+  dead:     'badge bg-[color:var(--color-label-primary)] text-[color:var(--color-surface-primary)]',
+  navy:     'badge bg-primary-soft text-primary',
+  saffron:  'badge bg-accent-soft text-accent',
+  green:    'badge bg-success-soft text-success',
 }
 
 export function Badge({ variant = 'primary', children, className, style }: BadgeProps) {

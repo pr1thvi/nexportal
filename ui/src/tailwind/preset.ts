@@ -21,14 +21,14 @@ const preset = {
       colors: {
         // ── Brand palette ─────────────────────────────────────────────────────
         // Values are CSS var references so ThemeProvider can override at runtime.
-        // Fallback values match the default theme (dark navy / saffron / green).
+        // Fallback values match the default theme (dark navy / navy-blue / green).
         primary: 'var(--primary, #000080)',
         'primary-soft': 'var(--primary-soft, rgba(0,0,128,0.12))',
         'primary-hover': 'var(--primary-hover, rgba(0,0,128,0.9))',
 
-        accent: 'var(--accent, #FF9933)',
-        'accent-soft': 'var(--accent-soft, rgba(255,153,51,0.12))',
-        'accent-hover': 'var(--accent-hover, rgba(255,153,51,0.9))',
+        accent: 'var(--accent, #1E3A8A)',
+        'accent-soft': 'var(--accent-soft, rgba(30,58,138,0.12))',
+        'accent-hover': 'var(--accent-hover, rgba(30,58,138,0.9))',
 
         success: 'var(--success, #138808)',
         'success-soft': 'var(--success-soft, rgba(19,136,8,0.12))',

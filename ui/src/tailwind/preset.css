@@ -14,9 +14,9 @@
   --color-primary-soft: var(--primary-soft, rgba(0, 0, 128, 0.12));
   --color-primary-hover: var(--primary-hover, rgba(0, 0, 128, 0.9));
 
-  --color-accent: var(--accent, #FF9933);
-  --color-accent-soft: var(--accent-soft, rgba(255, 153, 51, 0.12));
-  --color-accent-hover: var(--accent-hover, rgba(255, 153, 51, 0.9));
+  --color-accent: var(--accent, #1E3A8A);
+  --color-accent-soft: var(--accent-soft, rgba(30, 58, 138, 0.12));
+  --color-accent-hover: var(--accent-hover, rgba(30, 58, 138, 0.9));
 
   --color-success: var(--success, #138808);
   --color-success-soft: var(--success-soft, rgba(19, 136, 8, 0.12));

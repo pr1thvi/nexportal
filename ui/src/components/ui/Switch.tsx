@@ -78,11 +78,11 @@ export function Switch({
         >
           <span
             className={cn(
-              'absolute top-0.5 block rounded-full bg-white shadow-sm transition-transform duration-150',
+              'absolute top-1/2 -translate-y-1/2 block rounded-full bg-white shadow-sm transition-transform duration-150',
               size === 'sm' ? 'h-3 w-3' : 'h-4 w-4',
               isOn
-                ? size === 'sm' ? 'translate-x-[14px]' : 'translate-x-[18px]'
-                : 'translate-x-0.5',
+                ? size === 'sm' ? 'translate-x-[13px]' : 'translate-x-[17px]'
+                : 'translate-x-px',
             )}
           />
         </button>

@@ -13,17 +13,17 @@ interface AlertBannerProps {
 }
 
 const variantStyles: Record<AlertVariant, string> = {
-  error:   'bg-red-50 border border-red-200 text-red-700',
-  warning: 'bg-amber-50 border border-amber-200 text-amber-700',
-  info:    'bg-blue-50 border border-blue-200 text-blue-700',
-  success: 'bg-green-50 border border-green-200 text-green-700',
+  error:   'bg-red-500/10 border-red-500/25 text-red-600',
+  warning: 'bg-amber-500/12 border-amber-500/30 text-amber-600',
+  info:    'bg-primary/8 border-primary/25 text-primary',
+  success: 'bg-success/10 border-success/30 text-success',
 }
 
 export function AlertBanner({ variant = 'info', children, className, style }: AlertBannerProps) {
   return (
     <div
       role="alert"
-      className={cn('rounded px-4 py-3 text-callout', variantStyles[variant], className)}
+      className={cn('rounded-[6px] border px-4 py-3 text-[13px] tracking-[-0.022em]', variantStyles[variant], className)}
       style={style}
     >
       {children}
